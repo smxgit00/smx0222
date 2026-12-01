@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digitalització DAW1A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+img{max-width:100%}[hidden]{display:none!important}
+/* Layout: quadern de planta. Columna esquerra = línia de sessions (com una línia de producció per dates), dreta = la fitxa de la sessió. */
+:root{
+  --bg:#f3f5f6; --panel:#ffffff; --fg:#16232b; --muted:#5b6a73; --line:#d9e0e4; --soft:#e8edf0;
+  --accent:#1d5fa8; --accent-ink:#ffffff;
+  --ra1:#2563b8; --ra2:#7a4bc2; --ra3:#0f8a84; --ra4:#b8740d; --ra5:#c23b3b; --ra6:#2f8a3c; --gen:#5b6a73;
+  --ra1-bg:#e6eefa; --ra2-bg:#f0e9fa; --ra3-bg:#e2f4f2; --ra4-bg:#fbf0dd; --ra5-bg:#fbe7e7; --ra6-bg:#e5f4e7; --gen-bg:#eceff1;
+  --code-bg:#eef2f4;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1519; --panel:#161f25; --fg:#e4ebef; --muted:#93a3ad; --line:#2a3740; --soft:#1d2830;
+  --accent:#6aa5ec; --accent-ink:#0b1217;
+  --ra1:#79a9ef; --ra2:#b593ec; --ra3:#4cc4bc; --ra4:#e7a948; --ra5:#ef7f7f; --ra6:#6fca7b; --gen:#93a3ad;
+  --ra1-bg:#17263a; --ra2-bg:#231b35; --ra3-bg:#11302e; --ra4-bg:#33270f; --ra5-bg:#381b1b; --ra6-bg:#15301a; --gen-bg:#1d2830;
+  --code-bg:#1b252c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1519; --panel:#161f25; --fg:#e4ebef; --muted:#93a3ad; --line:#2a3740; --soft:#1d2830;
+  --accent:#6aa5ec; --accent-ink:#0b1217;
+  --ra1:#79a9ef; --ra2:#b593ec; --ra3:#4cc4bc; --ra4:#e7a948; --ra5:#ef7f7f; --ra6:#6fca7b; --gen:#93a3ad;
+  --ra1-bg:#17263a; --ra2-bg:#231b35; --ra3-bg:#11302e; --ra4-bg:#33270f; --ra5-bg:#381b1b; --ra6-bg:#15301a; --gen-bg:#1d2830;
+  --code-bg:#1b252c; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* Sidebar */
+aside{border-right:1px solid var(--line);background:var(--panel);position:sticky;top:0;height:100vh;overflow-y:auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px}
+@media (max-width:860px){aside{display:none}}
+.brand{display:flex;flex-direction:column;gap:2px;margin-bottom:18px}
+.brand .code{font-family:var(--f-mono);font-size:12px;color:var(--muted);letter-spacing:.04em}
+.brand .name{font-family:var(--f-display);font-stretch:85%;font-weight:750;font-size:22px;line-height:1.1}
+.side-actions{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.btn{font:500 13px/1 var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:8px 12px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tri{margin-top:16px}
+.tri h2{font-family:var(--f-mono);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 6px}
+.tri ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tri li a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--fg);border-left:3px solid transparent}
+.tri li a:hover{background:var(--soft)}
+.tri li a[aria-current="page"]{background:var(--soft);border-left-color:var(--c,var(--accent))}
+.tri .d{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tri .t{font-size:13.5px;line-height:1.35}
+.tri li.off a{opacity:.55}
+.tri li.past .t{color:var(--muted)}
+.tag-today{font-family:var(--f-mono);font-size:10px;background:var(--accent);color:var(--accent-ink);padding:1px 5px;border-radius:3px;margin-left:4px;vertical-align:1px}
+
+/* Main */
+main{min-width:0;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.inner{max-width:820px;margin:0 auto}
+.mobilebar{display:none;gap:8px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+@media (max-width:860px){.mobilebar{display:flex}}
+.mobilebar select{flex:1 1 220px;min-width:0;font:15px var(--f-body);padding:9px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+
+.eyebrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px;font-weight:500;padding:3px 8px;border-radius:4px;background:var(--cb,var(--gen-bg));color:var(--c,var(--gen))}
+.chip.kind{background:transparent;border:1px solid var(--line);color:var(--muted)}
+h1{font-family:var(--f-display);font-stretch:88%;font-weight:780;font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.01em;margin:10px 0 8px;text-wrap:balance}
+.lede{font-size:18px;color:var(--muted);margin:0 0 22px;max-width:62ch}
+.agenda{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0 0 30px}
+.agenda h2{font-family:var(--f-mono);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 6px}
+.agenda ul{margin:0;padding-left:18px}
+.agenda li{margin:2px 0}
+.sec{margin:34px 0 0}
+.sec>h2{font-family:var(--f-display);font-stretch:92%;font-weight:720;font-size:25px;line-height:1.2;margin:0 0 10px;text-wrap:balance;display:flex;gap:10px;align-items:baseline}
+.sec>h2 .n{font-family:var(--f-mono);font-size:13px;color:var(--c,var(--accent));font-weight:500}
+.sec h3{font-family:var(--f-display);font-weight:680;font-size:18.5px;margin:22px 0 6px}
+.sec p,.sec li{max-width:68ch}
+.sec ul,.sec ol{padding-left:22px}
+.sec li{margin:3px 0}
+strong{font-weight:600}
+
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0;font-family:var(--f-mono);font-size:13px}
+.flow span{background:var(--cb,var(--soft));color:var(--fg);border:1px solid var(--line);padding:6px 10px;border-radius:5px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow.v{flex-direction:column;align-items:flex-start}
+
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:14px 0;background:var(--panel)}
+.box>.lbl{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px;display:block}
+.box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+.box ul{margin:4px 0}
+.key{border-left:4px solid var(--c,var(--accent));background:var(--cb,var(--soft));border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0;font-weight:500}
+.warn{border-left:4px solid var(--ra4);background:var(--ra4-bg);border-radius:0 8px 8px 0;padding:10px 16px;margin:14px 0}
+
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td.p{background:var(--ra3-bg)} td.c{background:var(--ra1-bg)}
+
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-family:var(--f-mono);font-size:13px;line-height:1.5;margin:14px 0}
+code{font-family:var(--f-mono);font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+
+.empresa{margin:36px 0 0;border:1px solid var(--c,var(--accent));border-radius:10px;padding:16px 20px;background:var(--panel)}
+.empresa h2{font-family:var(--f-display);font-weight:720;font-size:21px;margin:0 0 8px;color:var(--c,var(--accent))}
+.empresa ol{margin:0;padding-left:20px}
+.act{margin:18px 0 0;border-radius:10px;padding:16px 20px;background:var(--cb,var(--soft))}
+.act h2{font-family:var(--f-display);font-weight:720;font-size:21px;margin:0 0 4px}
+.act .meta{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.act ul{margin:4px 0;padding-left:20px}
+.quiz{margin:36px 0 0}
+.quiz h2{font-family:var(--f-display);font-weight:720;font-size:21px;margin:0 0 10px}
+.quiz details{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:8px 0;padding:0}
+.quiz summary{cursor:pointer;padding:10px 14px;font-weight:500;list-style-position:outside;margin-left:18px}
+.quiz details>div{padding:0 14px 12px 32px;color:var(--muted)}
+.keys{margin:36px 0 0}
+.keys h2{font-family:var(--f-display);font-weight:720;font-size:21px;margin:0 0 10px}
+.keys ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.keys li{border-left:3px solid var(--c,var(--accent));padding:2px 0 2px 12px}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;border-top:1px solid var(--line);padding-top:16px;flex-wrap:wrap}
+.pager a{text-decoration:none;color:var(--fg);display:flex;flex-direction:column;gap:2px;max-width:48%;min-width:0}
+.pager a small{font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.pager a.next{text-align:right;margin-left:auto}
+
+.off-card{border:1px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--muted);margin-top:10px}
+
+.fig{margin:16px 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.fig figure{margin:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.fig .im{background:#ffffff;display:flex;align-items:center;justify-content:center;padding:8px;flex:1}
+.fig img{display:block;max-width:100%;max-height:420px;object-fit:contain;height:auto}
+.fig figcaption{font-size:13px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line)}
+.fig.one{grid-template-columns:minmax(0,1fr)}
+.fig.one img{max-height:460px}
+/* Mapa del curs */
+.ramap{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:18px 0}
+.racard{border:1px solid var(--line);border-top:4px solid var(--c);background:var(--panel);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg)}
+.racard:hover{border-color:var(--c)}
+.racard .r{font-family:var(--f-mono);font-size:12px;color:var(--c)}
+.racard .h{font-family:var(--f-display);font-weight:700;font-size:17px;line-height:1.25}
+.racard .w{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:12px 0 4px;font-family:var(--f-mono);font-size:12px}
+.bar div{display:flex;align-items:center;justify-content:center;color:var(--accent-ink);background:var(--c);min-width:0;overflow:hidden;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.inner{animation:in .25s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <aside id="side" aria-label="Sessions del curs"></aside>
+  <main>
+    <div class="inner" id="view"></div>
+  </main>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const F=(...a)=>`<div class="flow">${a.map((x,i)=>(i?'<i>→</i>':'')+`<span>${x}</span>`).join('')}</div>`;
+const FV=(...a)=>`<div class="flow v">${a.map((x,i)=>(i?'<i>↓</i>':'')+`<span>${x}</span>`).join('')}</div>`;
+const T=(head,rows)=>`<div class="tw"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const EX=(body,lbl='Exemple')=>`<div class="box"><span class="lbl">${lbl}</span>${body}</div>`;
+const K=t=>`<div class="key">${t}</div>`;
+const W=t=>`<div class="warn">${t}</div>`;
+const UL=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const OL=a=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+
+const RA={
+  gen:{n:'General',h:'Funcionament del mòdul'},
+  ra1:{n:'RA1',h:'Digitalització, IT i OT',w:'15%'},
+  ra2:{n:'RA2',h:'Tecnologies habilitadores digitals',w:'15%'},
+  ra3:{n:'RA3',h:'Cloud i DevOps',w:'15%'},
+  ra4:{n:'RA4',h:'Intel·ligència artificial',w:'15%'},
+  ra5:{n:'RA5',h:'Dades, Big Data i ciberseguretat',w:'15%'},
+  ra6:{n:'RA6',h:'Projecte final de transformació digital',w:'25%'}
+};
+const KIND={teoria:'Teoria',treball:'Teoria + treball',examen:'Examen',festiu:'Sense classe',present:'Presentacions',inici:'Inici de curs'};
+
+/* ---------- sessions ---------- */
+const S=[
+/* ===================== 1r TRIMESTRE ===================== */
+{d:'2026-09-15',tri:1,n:1,ra:'gen',k:'inici',
+ t:'Benvinguda i diagnosi inicial',
+ lede:'Primer contacte amb el mòdul: què vol dir digitalitzar una empresa i com treballarem durant el curs.',
+ ag:['Presentació de l\'alumnat i del docent.','Kahoot de diagnosi inicial.'],
+ sec:[
+ ['Què vol dir digitalitzar?',`
+ <p>La <strong>digitalització</strong> és el procés de transformar processos, documents i operacions tradicionals en format digital. Pot anar des de crear una pàgina web fins a integrar tots els sistemes de gestió interna d'una empresa.</p>
+ ${F('Paper i processos manuals','Processos digitals','Dades','Millors decisions')}
+ <p>En aquest mòdul no estudiarem la tecnologia de manera aïllada. Ens preguntarem sempre <strong>per què una tecnologia seria útil per a una empresa concreta i com s'hi aplicaria</strong>.</p>`],
+ ['El mòdul en sis RAs',`
+ ${T(['RA','Contingut','Pes'],[
+  ['RA1','Digitalització, processos i entorns IT i OT','15%'],
+  ['RA2','Tecnologies habilitadores digitals (THD)','15%'],
+  ['RA3','Cloud computing i DevOps','15%'],
+  ['RA4','Intel·ligència artificial aplicada a l\'empresa','15%'],
+  ['RA5','Dades, Big Data i ciberseguretat','15%'],
+  ['RA6','Projecte final de transformació digital','25%']])}
+ <p>Dins de cada RA de l'1 al 5 la nota es reparteix així:</p>
+ <div class="bar"><div style="--c:var(--ra1);flex:45">Activitats 45%</div><div style="--c:var(--ra3);flex:35">Prova teòrica 35%</div><div style="--c:var(--ra6);flex:20">Projecte 20%</div></div>
+ <p>El 20% de "projecte" és la part d'aquella RA que incorporeu a l'empresa al projecte final (RA6). La <strong>nota mínima perquè un apartat faci mitjana és un 4</strong>.</p>`],
+ ['Preguntes per al Kahoot de diagnosi',`
+ <p>Algunes idees de preguntes per detectar coneixements previs:</p>
+ ${OL(['Què és el núvol (cloud)? Has utilitzat mai algun servei al núvol?','Quina diferència hi ha entre un programa instal·lat i una aplicació web?','Saps què és un sensor? Posa\'n un exemple de la vida quotidiana.','Has utilitzat alguna eina d\'IA? Per a què?','Què és el phishing?','Coneixes Git o GitHub?','Què creus que vol dir que una empresa està "digitalitzada"?'])}`]
+ ],
+ emp:['Penseu en una empresa del vostre entorn (on treballeu, on compreu, on aneu sovint). Què fan encara amb paper?','Quina tecnologia veieu quan hi entreu com a clients?'],
+ keys:['Digitalitzar és passar processos i informació a format digital.','Treballarem per projecte: una empresa fictícia per grup durant tot el curs.','RA1–5 valen un 15% cadascuna i el projecte final (RA6) un 25%.']
+},
+{d:'2026-09-22',tri:1,n:2,ra:'gen',k:'teoria',
+ t:'L\'empresa fictícia, el fil conductor',
+ lede:'Com descriure una empresa perquè després la puguem analitzar i digitalitzar.',
+ ag:['Explicació del funcionament de l\'assignatura.','Formació de grups de 2 o 3 persones.','Inici de l\'ACT 0: creació de l\'empresa.'],
+ sec:[
+ ['Com funcionarà l\'assignatura',`
+ <p>Cada grup crea una <strong>empresa fictícia</strong> de qualsevol sector (informàtica, indústria, comerç, hostaleria, salut, transport, educació, serveis…). Aquesta empresa no és d'una sola activitat: l'anirem ampliant RA rere RA.</p>
+ ${F('Empresa inicial senzilla','Noves necessitats a cada RA','Decisions tecnològiques','Empresa digitalitzada i coherent')}
+ ${K('La pregunta que ens farem sempre: per què aquesta tecnologia seria útil per a la nostra empresa i com la podríem aplicar?')}`],
+ ['Com es descriu una empresa',`
+ <p>Per poder analitzar una empresa hem de conèixer cinc blocs d'informació:</p>
+ ${T(['Bloc','Què hi expliquem'],[
+  ['Identificació','Nom, sector, activitat, productes o serveis, localització, treballadors, clients i competidors.'],
+  ['Organització','Departaments o àrees i la funció de cadascun.'],
+  ['Processos','Les activitats que es repeteixen per fer funcionar l\'empresa.'],
+  ['Tecnologia actual','Equips, programari, xarxa, comunicacions, servidors o serveis al núvol.'],
+  ['Necessitats i problemes','Allò que no funciona bé o es podria millorar.']])}
+ <p>L'empresa ha de tenir <strong>menys de 50 treballadors</strong>, és a dir, ha de ser una petita empresa. Així les decisions tecnològiques han de tenir en compte recursos limitats.</p>`],
+ ['Què és un procés?',`
+ <p>Un <strong>procés</strong> és un conjunt d'activitats ordenades que transformen unes entrades en un resultat útil per a l'empresa o per al client.</p>
+ ${F('Entrada','Activitats','Sortida')}
+ ${EX(`<p>Procés de <strong>gestió d'una comanda online</strong>:</p>${F('Client fa la comanda','Comprovar estoc','Cobrament','Preparar i enviar','Factura')}<p>Si l'estoc es comprova a mà en un full de paper, aquest procés té un punt clar de millora.</p>`)}
+ <p>Exemples de processos habituals: gestió de clients, vendes, fabricació, gestió d'estocs, facturació, atenció al client, comandes i enviaments.</p>`],
+ ['Problemes típics que buscarem',`
+ ${UL(['Processos manuals i repetitius.','Excés de paper.','Informació duplicada en llocs diferents.','Mala comunicació entre departaments.','Errors en la gestió d\'estocs.','Sistemes antics o sense suport.','Manca de seguretat.','Dificultat per analitzar les dades.'])}
+ <p>Que la vostra empresa tingui problemes és bo: seran el punt de partida de tot el curs.</p>`]
+ ],
+ act:{n:'ACT 0 · Creació de l\'empresa',ra:'ra1',dl:'Es tanca a la sessió del 29/09',req:['Fitxa en PDF amb els 5 blocs: identificació, organització, processos (mínim 5), tecnologia actual i necessitats (mínim 3).','Empresa de menys de 50 treballadors.','La fitxa es podrà modificar durant el curs.']},
+ emp:['Quin sector coneixeu millor? Escolliu una empresa on us sigui fàcil imaginar el dia a dia.','Quins 5 processos fa cada dia la vostra empresa?','Quins 3 problemes tecnològics té ara mateix?'],
+ keys:['Un procés transforma entrades en un resultat.','La fitxa de l\'empresa és el punt de partida de tot el curs.','Una empresa poc digitalitzada dona més joc per treballar.']
+},
+{d:'2026-09-29',tri:1,n:3,ra:'ra1',k:'teoria',
+ t:'Digitalització, IT i OT',
+ lede:'Introducció a la RA1: què és digitalitzar i quins dos grans tipus de tecnologia trobem en una empresa.',
+ ag:['Acabar l\'ACT 0.','<strong>Inici RA1</strong>: teoria "Introducció RA1".','Presentació de l\'ACT 1: digitalització de l\'empresa (IT i OT).'],
+ sec:[
+ ['Digitalització',`
+ <p>La digitalització transforma processos, documents i operacions tradicionals en format digital. Inclou des de crear una pàgina web fins a integrar sistemes de gestió interna.</p>
+ ${EX('<p>Una <strong>botiga de roba</strong> crea una botiga en línia connectada amb el seu inventari. Quan un client compra en línia, l\'estoc es redueix automàticament. Arriba a més clients sense ampliar la botiga física.</p>')}`],
+ ['IT: tecnologies de la informació',`
+ <p>Les <strong>IT (Information Technology)</strong> són les eines i sistemes que gestionen i processen la <strong>informació</strong> de l'empresa: ordinadors, servidors, xarxes, programari de gestió, bases de dades i seguretat informàtica.</p>
+ ${EX('<p>Una <strong>consultoria de màrqueting</strong> fa servir un CRM al núvol per gestionar els clients. L\'equip hi accedeix des de qualsevol lloc i un sistema de seguretat protegeix les dades sensibles.</p>')}`],
+ ['OT: tecnologies d\'operació',`
+ <p>Les <strong>OT (Operational Technology)</strong> són les eines, màquines i sistemes que actuen sobre les <strong>operacions físiques</strong>: maquinària, sensors, sistemes de control i equipament del procés productiu.</p>
+ ${EX('<p>Un <strong>taller de fusteria</strong> té màquines de tall amb sensors que mesuren el temps de tall i el desgast de les fulles. Les dades van a un sistema central que ajuda a optimitzar la producció.</p>')}`],
+ ['Integració IT-OT',`
+ <p>El valor apareix quan IT i OT es connecten: les operacions físiques generen dades i els sistemes d'informació les fan servir per decidir.</p>
+ ${F('OT genera dades','IT les gestiona','Decisions','OT actua')}
+ ${EX('<p>Un <strong>restaurant</strong> pren les comandes amb tauletes connectades a un programari de gestió (IT). El programari envia la comanda als equips de cuina (OT) i recull els temps de preparació per reduir l\'espera dels clients.</p>')}
+ ${K('IT treballa amb informació. OT treballa amb el món físic. La digitalització real les connecta.')}`],
+ ['La memòria tècnica',`
+ <p>Totes les activitats es lliuren com a <strong>memòria tècnica</strong> segons la plantilla del Moodle: portada, índex, contingut (amb els mateixos apartats de l'enunciat), conclusions i webgrafia, en PDF.</p>`]
+ ],
+ act:{n:'ACT 1 · Digitalització de l\'empresa (IT i OT)',ra:'ra1',dl:'Lliurament: 18/10/2026',req:['Situació actual: processos manuals, digitalitzats i millorables.','3 processos amb tecnologia OT (objectiu i gestió interna o externa).','3 processos amb tecnologia IT (objectiu i gestió interna o externa).','Pla d\'integració IT-OT: impacte, beneficis, riscos i priorització.','Memòria tècnica, mínim 3 pàgines.']},
+ emp:['Quins processos de la vostra empresa són físics (OT) i quins són d\'informació (IT)?','Quin procés es fa encara totalment a mà?','Hi ha alguna dada que es generi al món físic i que ningú aprofiti?'],
+ keys:['IT = informació (ERP, CRM, xarxes, BBDD).','OT = operacions físiques (sensors, màquines, control).','La integració IT-OT converteix el que passa al món físic en dades útils.']
+},
+{d:'2026-10-06',tri:1,n:4,ra:'ra1',k:'treball',
+ t:'Catàleg de tecnologies IT i OT',
+ lede:'Càpsula de 15 minuts per tenir vocabulari concret abans de seguir treballant l\'ACT 1.',
+ ag:['Càpsula teòrica: exemples concrets d\'IT i OT.','Sessió de treball de l\'ACT 1.'],
+ sec:[
+ ['Tecnologies IT habituals',`
+ ${T(['Tecnologia','Per a què serveix'],[
+  ['ERP','Integra la gestió de l\'empresa: compres, vendes, estoc, comptabilitat.'],
+  ['CRM','Gestiona la relació amb els clients: contactes, oportunitats, incidències.'],
+  ['Web i botiga en línia','Presència digital i venda a distància.'],
+  ['TPV','Cobrament al punt de venda connectat a l\'estoc.'],
+  ['Eines col·laboratives','Correu, documents compartits, xat, videotrucades.'],
+  ['Bases de dades','Emmagatzemar i consultar la informació de manera ordenada.'],
+  ['Xarxa, servidors i còpies','La infraestructura que fa funcionar la resta.']])}`],
+ ['Tecnologies OT habituals',`
+ ${T(['Tecnologia','Per a què serveix'],[
+  ['Sensors','Mesuren temperatura, humitat, presència, pes, vibració…'],
+  ['Actuadors','Fan una acció física: obrir una vàlvula, encendre un motor.'],
+  ['PLC','Petit ordinador industrial que controla màquines segons unes regles.'],
+  ['SCADA','Supervisa i controla una instal·lació des d\'una pantalla central.'],
+  ['Màquines CNC i robots','Fabricació i manipulació automatitzada.'],
+  ['RFID i lectors de codis','Identificar productes i seguir-los pel magatzem.'],
+  ['Càmeres industrials','Control de qualitat i seguretat.']])}`],
+ ['La piràmide de l\'automatització',`
+ <p>A la indústria, IT i OT s'organitzen en nivells. Com més amunt, més informació i menys temps real.</p>
+ ${FV('ERP · gestió de l\'empresa (IT)','MES · gestió de la producció','SCADA · supervisió','PLC · control de màquines','Sensors i actuadors · camp (OT)')}`],
+ ['IT i OT no tenen les mateixes prioritats',`
+ ${T(['','IT','OT'],[
+  ['Prioritat principal','Confidencialitat de la informació','Disponibilitat i seguretat física'],
+  ['Si falla…','Es perden o filtren dades','Es para la producció o hi ha risc per a persones'],
+  ['Actualitzacions','Freqüents','Poc freqüents, cal planificar aturades'],
+  ['Vida útil','3–5 anys','10–20 anys']])}`],
+ ['Gestió interna o externa?',`
+ <p>A l'ACT 1 heu d'indicar si cada tecnologia la gestiona l'empresa o un proveïdor extern. Criteris per decidir:</p>
+ ${UL(['Tenim personal amb coneixements per mantenir-la?','És una part clau del negoci o un servei de suport?','Quant costa contractar-la fora respecte a fer-la nosaltres?','Què passa si falla i ningú de dins la sap reparar?'])}`]
+ ],
+ act:{n:'ACT 1 · Digitalització de l\'empresa (IT i OT)',ra:'ra1',dl:'Lliurament: 18/10/2026',req:['Sessió de treball: tecnologies OT i IT per processos.']},
+ emp:['Per a cada procés escollit, quina tecnologia concreta del catàleg encaixa millor?','La vostra empresa té nivell "camp" (màquines, sensors) o només IT?'],
+ keys:['ERP i CRM són les IT més habituals en una pime.','Sensors, PLC i SCADA són el vocabulari bàsic d\'OT.','IT prioritza la confidencialitat, OT la disponibilitat.']
+},
+{d:'2026-10-13',tri:1,n:5,ra:'ra1',k:'treball',
+ t:'Pla d\'implementació i introducció a les THD',
+ lede:'Com planificar la digitalització i primer contacte amb les tecnologies habilitadores digitals.',
+ ag:['Càpsula: com fer el pla d\'integració IT-OT.','Teoria avançada de la RA2: què són les THD.','Sessió de treball ACT 1 (lliurament 18/10). <strong>Fi RA1</strong>.'],
+ sec:[
+ ['El pla d\'implementació',`
+ <p>L'últim apartat de l'ACT 1 demana un pla amb quatre parts:</p>
+ ${T(['Part','Pregunta guia'],[
+  ['Impacte','Com canvia el funcionament de l\'empresa?'],
+  ['Beneficis','Què guanyem? Temps, errors, costos, clients…'],
+  ['Riscos','Costos, formació, resistència al canvi, dependència, seguretat.'],
+  ['Priorització','Què fem primer i per què?']])}
+ <h3>Prioritzar amb impacte i esforç</h3>
+ ${T(['','Poc esforç','Molt esforç'],[
+  ['<strong>Molt impacte</strong>','Fer primer','Planificar bé'],
+  ['<strong>Poc impacte</strong>','Si sobra temps','Descartar']])}`],
+ ['Què són les THD?',`
+ <p>Les <strong>Tecnologies Habilitadores Digitals (THD)</strong> són tecnologies que permeten a les empreses digitalitzar, transformar i millorar processos, productes i serveis. No són simples eines informàtiques: poden canviar la manera de treballar d'una empresa.</p>
+ <p>Exemples: cloud computing, Big Data, ciberseguretat, robòtica, realitat augmentada i virtual, IoT, intel·ligència artificial, fabricació additiva, blockchain i 5G.</p>`],
+ ['Digitalització no és transformació digital',`
+ <p>Comprar tecnologia no garanteix la transformació. Una empresa pot incorporar eines noves i continuar treballant exactament igual.</p>
+ ${T(['Digitalització','Transformació digital'],[
+  ['Convertir processos analògics en digitals','Transformar la manera de treballar'],
+  ['Escanejar documents','Automatitzar la gestió documental'],
+  ['Utilitzar correu electrònic','Crear sistemes digitals integrats'],
+  ['Guardar dades digitalment','Analitzar-les per prendre decisions']])}
+ ${K('La tecnologia és l\'eina. La transformació digital és el canvi que aconseguim gràcies a aquesta eina.')}`]
+ ],
+ act:{n:'ACT 1 · Digitalització de l\'empresa (IT i OT)',ra:'ra1',dl:'Lliurament: 18/10/2026',req:['Revisar que el pla té impacte, beneficis, riscos i priorització.','Mínim 3 pàgines sense portada ni webgrafia.']},
+ emp:['Quina de les vostres tecnologies IT/OT té més impacte amb menys esforç?','La vostra proposta és només digitalització o canvia de veritat la manera de treballar?'],
+ keys:['Prioritzar = creuar impacte i esforç.','Les THD poden transformar processos, productes i serveis.','Digitalitzar ≠ transformar.']
+},
+{d:'2026-10-20',tri:1,n:6,ra:'ra2',k:'teoria',
+ t:'Les THD (I): Big Data, cloud i ciberseguretat',
+ lede:'Inici de la RA2. Tres tecnologies que gairebé qualsevol empresa necessita.',
+ ag:['<strong>Inici RA2</strong>. Repàs breu de la teoria THD del 13/10.','Teoria: Big Data, cloud i ciberseguretat.','Presentació de l\'ACT 1 de la RA2.'],
+ sec:[
+ ['Big Data i analítica',`
+ <p>El <strong>Big Data</strong> és el tractament de grans quantitats de dades, de fonts molt diverses i generades a gran velocitat: compres, visites web, xarxes socials, sensors, aplicacions, registres…</p>
+ <p>El problema no és tenir dades, sinó convertir-les en informació útil:</p>
+ ${F('Dades','Informació','Coneixement','Decisió')}
+ ${EX('<p>Una botiga online analitza quins productes es venen més, quan es compra més i quines campanyes funcionen. Amb això decideix l\'estoc, els preus i el màrqueting.</p>')}`],
+ ['Cloud computing',`
+ <p>Utilitzar <strong>recursos informàtics a través d'Internet</strong> (servidors, emmagatzematge, bases de dades, aplicacions, còpies) en lloc de tenir tota la infraestructura a l'empresa.</p>
+ ${T(['Avantatges','Inconvenients i riscos'],[
+  ['Escalabilitat','Dependència del proveïdor'],
+  ['Menor inversió inicial','Dependència de la connexió'],
+  ['Accés des de qualsevol lloc','Privacitat'],
+  ['Flexibilitat i disponibilitat','Costos recurrents i mala configuració']])}
+ <p>A la RA3 l'estudiarem a fons.</p>`],
+ ['Ciberseguretat',`
+ <p>Conjunt de mesures, tecnologies i procediments per <strong>protegir sistemes, xarxes, aplicacions i dades</strong>. Una empresa digitalitzada també està exposada a nous riscos: phishing, malware, ransomware, robatori de credencials, fuites de dades, DDoS…</p>
+ <h3>La tríada CIA</h3>
+ ${T(['Principi','Significat'],[
+  ['<strong>C</strong>onfidencialitat','Només hi accedeixen les persones autoritzades.'],
+  ['<strong>I</strong>ntegritat','La informació no s\'ha modificat sense autorització.'],
+  ['<strong>D</strong>isponibilitat (<em>Availability</em>)','Els sistemes funcionen quan es necessiten.']])}`]
+ ],
+ act:{n:'ACT 1 · Tecnologies habilitadores',ra:'ra2',dl:'Lliurament: 08/11/2026',req:['Escollir com a mínim 3 THD adequades per a l\'empresa.','Per a cada una: què és, com s\'aplica, quin procés millora, beneficis, riscos i un exemple real.','Ordre de prioritat justificat.','Memòria tècnica, mínim 2 pàgines.']},
+ emp:['Quines dades genera la vostra empresa que podríeu analitzar?','Què guardeu ara en un ordinador de l\'oficina que podria anar al núvol?','Quina informació seria un desastre perdre o que es filtrés?'],
+ keys:['Big Data: de dades a decisions.','Cloud: recursos per Internet, pagant per ús.','Ciberseguretat: protegir confidencialitat, integritat i disponibilitat.']
+},
+{d:'2026-10-27',tri:1,n:7,ra:'ra2',k:'treball',
+ t:'Les THD (II): robots, RA/RV i IoT',
+ lede:'Les tecnologies que connecten el món digital amb el físic.',
+ ag:['Teoria: robots autònoms, realitat augmentada i virtual, IoT.','Sessió de treball ACT 1 RA2.'],
+ sec:[
+ ['Robots autònoms',`
+ <p>Sistemes que fan tasques amb un cert grau d'autonomia, prenent decisions a partir de la informació del seu entorn. Incorporen sensors, càmeres, motors, IA i navegació.</p>
+ <p>Exemples: robots de magatzem, de transport, industrials, de neteja, drons i robots de repartiment.</p>
+ <p><strong>Avantatges</strong>: automatització, productivitat, menys errors, funcionament continu i tasques repetitives o perilloses.</p>`],
+ ['Realitat augmentada i realitat virtual',`
+ ${T(['','Realitat augmentada (RA)','Realitat virtual (RV)'],[
+  ['Què fa','Afegeix informació digital sobre el món real','Crea un entorn totalment digital i immersiu'],
+  ['Exemple','Un tècnic mira una màquina amb ulleres i en veu el manteniment','Un pilot s\'entrena en un simulador'],
+  ['Dispositiu','Mòbil, tauleta, ulleres intel·ligents','Ulleres de RV']])}`],
+ ['Internet de les coses (IoT)',`
+ <p>Xarxa d'objectes físics amb sensors, programari i connexió que intercanvien dades a través d'Internet.</p>
+ ${F('Objecte','Sensor','Connexió','Dades','Plataforma')}
+ ${EX(`<p>Un sensor de temperatura en un magatzem:</p>${OL(['Mesura la temperatura.','Envia la dada per la xarxa.','Es guarda al núvol.','S\'analitza.','Genera una alerta si supera un límit.'])}`)}
+ <p>Aplicacions: indústria, agricultura, logística, edificis intel·ligents, salut, transport i comerç.</p>`],
+ ['Altres THD',`
+ ${T(['Tecnologia','Idea bàsica'],[
+  ['Intel·ligència artificial','Sistemes que aprenen de dades (RA4).'],
+  ['Fabricació additiva','Impressió 3D de peces i prototips.'],
+  ['Blockchain','Registre compartit i difícil de manipular.'],
+  ['5G','Connexions mòbils ràpides i amb poca latència.']])}`]
+ ],
+ act:{n:'ACT 1 · Tecnologies habilitadores',ra:'ra2',dl:'Lliurament: 08/11/2026',req:['Sessió de treball: buscar un exemple real per a cada THD escollida.']},
+ emp:['Hi ha cap objecte físic a la vostra empresa que valdria la pena connectar?','La RA o la RV tenen sentit per als vostres clients o treballadors? Sigueu realistes.'],
+ keys:['Robot autònom = sensors + decisió + acció.','RA afegeix sobre el món real; RV el substitueix.','IoT = objecte + sensor + connexió + dades + plataforma.']
+},
+{d:'2026-11-03',tri:1,n:8,ra:'ra2',k:'treball',
+ t:'Combinar i escollir THD',
+ lede:'Les THD funcionen millor juntes. I no totes les empreses necessiten les mateixes.',
+ ag:['Teoria: ecosistema digital i criteris per escollir THD.','Sessió de treball ACT 1 (lliurament 08/11). <strong>Fi RA2</strong>.'],
+ sec:[
+ ['Les THD es combinen',`
+ <p>La transformació digital rarament depèn d'una sola tecnologia. Exemple d'un <strong>magatzem intel·ligent</strong> d'una empresa que munta ordinadors:</p>
+ ${FV('<strong>IoT</strong>: sensors controlen l\'estoc de CPU, RAM i gràfiques','<strong>Cloud</strong>: les dades van a una plataforma al núvol','<strong>Big Data</strong>: s\'analitza tota la informació','<strong>IA</strong>: preveu que les CPU s\'esgotaran la setmana vinent','<strong>Robots</strong>: porten les gràfiques a la zona de muntatge','<strong>Ciberseguretat</strong>: xifratge, autenticació i permisos')}
+ ${K('Ecosistema digital = IoT + Cloud + Big Data + IA + Robòtica + Ciberseguretat')}`],
+ ['Com escollir una THD',`
+ <p>Abans d'implementar una THD, cal respondre:</p>
+ ${OL(['Quin problema volem solucionar?','Quin procés volem millorar?','Quina tecnologia ens pot ajudar?','Quin cost tindrà?','Quins beneficis esperem?','Quins riscos comporta?','Tenim els recursos i coneixements necessaris?'])}
+ ${F('Problema','Necessitat','Tecnologia','Implementació','Benefici')}
+ ${EX(`${T(['Pas','Exemple'],[['Problema','Errors a l\'inventari'],['Necessitat','Conèixer l\'estoc en temps real'],['Tecnologia','IoT + cloud'],['Solució','Sensors o RFID que actualitzen l\'inventari'],['Benefici','Menys errors i millor control']])}`,'Exemple aplicat')}
+ ${W('Error habitual: començar per la tecnologia ("volem fer servir blockchain") i buscar després un problema que la justifiqui.')}`]
+ ],
+ act:{n:'ACT 1 · Tecnologies habilitadores',ra:'ra2',dl:'Lliurament: 08/11/2026',req:['Revisar l\'ordre de prioritat i la justificació.']},
+ emp:['Dibuixeu com es connectarien les 3 THD que heu escollit.','Seguiu la cadena problema → benefici per a cadascuna. Algun pas queda buit?'],
+ keys:['Les THD aporten més valor combinades.','Primer el problema, després la tecnologia.']
+},
+{d:'2026-11-10',tri:1,n:9,ra:'ra3',k:'teoria',
+ t:'Cloud computing',
+ lede:'Inici de la RA3: què és el núvol, quines característiques té i en què es diferencia de la infraestructura tradicional.',
+ ag:['<strong>Inici RA3</strong>. Teoria "Cloud".','Presentació de l\'ACT 1: el cloud a la nostra empresa.'],
+ sec:[
+ ['Què és el cloud computing?',`
+ <p>Model que permet utilitzar <strong>recursos i serveis informàtics a través d'una xarxa</strong> sense tenir físicament tota la infraestructura a l'empresa: servidors, emmagatzematge, bases de dades, xarxes, aplicacions, entorns de desenvolupament, potència de càlcul i còpies.</p>
+ ${EX(`<p>Una empresa necessita un servidor per a la seva web.</p><p><strong>Tradicionalment</strong>:</p>${F('Comprar','Instal·lar','Configurar','Mantenir','Substituir')}<p><strong>Amb cloud</strong>:</p>${F('Contractar (IaaS)','Configurar','Utilitzar','Ampliar o donar de baixa')}`)}`],
+ ['Sis característiques',`
+ ${T(['Característica','Què vol dir'],[
+  ['Escalabilitat','Augmentar recursos segons la necessitat (Black Friday).'],
+  ['Elasticitat','Ampliar <em>i reduir</em> recursos de manera dinàmica.'],
+  ['Accés des de qualsevol lloc','Amb Internet, credencials i permisos.'],
+  ['Pagament per ús','Pagues el que consumeixes, sense gran inversió inicial.'],
+  ['Disponibilitat','Infraestructures redundants. Això no vol dir que mai caigui.'],
+  ['Automatització','Crear servidors, còpies, desplegaments i monitorització automàticament.']])}
+ ${K('Escalabilitat: podem ampliar. Elasticitat: podem ampliar i reduir automàticament.')}`],
+ ['Cloud vs. infraestructura tradicional',`
+ ${T(['Infraestructura tradicional','Cloud computing'],[
+  ['L\'empresa compra servidors','Es contracten recursos'],
+  ['Gran inversió inicial','Menor inversió inicial'],
+  ['L\'empresa ho manté tot (100% configurable)','El proveïdor gestiona gran part (menys configurable)'],
+  ['Ampliar pot requerir comprar hardware','S\'amplia ràpidament'],
+  ['Manteniment intern','Part del manteniment és del proveïdor']])}
+ ${K('El cloud no elimina els costos ni el manteniment: canvia la manera de gestionar-los.')}`]
+ ],
+ act:{n:'ACT 1 · El cloud a la nostra empresa',ra:'ra3',dl:'Lliurament: 20/12/2026',req:['Investigar 5 sistemes o serveis cloud: què són, tipus (IaaS/PaaS/SaaS), avantatges, inconvenients i exemple real.','Escollir-ne 3 per a l\'empresa: per què, quin problema resol, on s\'usa, beneficis, riscos, extern o intern.','Ordre de prioritat justificat.','Memòria tècnica, mínim 4 pàgines.']},
+ emp:['On estan ara els fitxers de la vostra empresa? Què passaria si es crema l\'oficina?','La vostra empresa té pics de demanda? Quan?'],
+ keys:['Cloud = recursos informàtics per la xarxa.','Escalabilitat i elasticitat no són el mateix.','El cloud canvia els costos, no els elimina.']
+},
+{d:'2026-11-17',tri:1,n:10,ra:'ra3',k:'treball',
+ t:'Models de desplegament i de servei',
+ lede:'Núvol públic, privat i híbrid. IaaS, PaaS i SaaS: qui gestiona què.',
+ ag:['Teoria: models de desplegament i models de servei.','Sessió de treball ACT 1 RA3.'],
+ sec:[
+ ['Models de desplegament',`
+ ${T(['Model','Què és','Avantatges','Inconvenients'],[
+  ['<strong>Públic</strong>','Infraestructura d\'un proveïdor compartida entre clients (AWS, Azure, Google Cloud).','Poca inversió, molt escalable, molts serveis.','Dependència del proveïdor, menys control físic.'],
+  ['<strong>Privat</strong>','Infraestructura cloud per a una sola organització, a l\'empresa o gestionada per un proveïdor.','Més control, personalització, compliment normatiu.','Més cost i complexitat.'],
+  ['<strong>Híbrid</strong>','Combina públic i privat.','Dades sensibles en privat, la resta en públic.','Més difícil d\'integrar.']])}
+ ${EX('<p>Una clínica guarda els historials dels pacients en una infraestructura privada i allotja la web de cites en un núvol públic.</p>')}`],
+ ['Models de servei',`
+ <p>La pregunta clau: <strong>què gestiona el proveïdor i què gestiona el client?</strong></p>
+ <h3>IaaS · Infrastructure as a Service</h3>
+ <p>El proveïdor dona màquines virtuals, xarxes i emmagatzematge. El client instal·la i gestiona sistema operatiu, aplicacions i dades. <em>Exemple: una VM a AWS EC2 o Azure on instal·lem Nginx.</em></p>
+ <h3>PaaS · Platform as a Service</h3>
+ <p>El proveïdor dona una plataforma preparada per desplegar aplicacions. El desenvolupador només porta el codi i les dades. <em>Exemple: Google App Engine, Render, Heroku, Azure App Service.</em></p>
+ <h3>SaaS · Software as a Service</h3>
+ <p>L'usuari fa servir una aplicació directament per Internet. <em>Exemple: Google Workspace, Microsoft 365, Dropbox, Salesforce.</em></p>
+ <div class="tw"><table><thead><tr><th></th><th>IaaS</th><th>PaaS</th><th>SaaS</th></tr></thead><tbody>
+  <tr><td>Infraestructura</td><td class="p">Proveïdor</td><td class="p">Proveïdor</td><td class="p">Proveïdor</td></tr>
+  <tr><td>Sistema operatiu</td><td class="c">Client</td><td class="p">Proveïdor</td><td class="p">Proveïdor</td></tr>
+  <tr><td>Aplicació</td><td class="c">Client</td><td class="c">Client</td><td class="p">Proveïdor</td></tr>
+  <tr><td>Dades</td><td class="c">Client</td><td class="c">Client</td><td class="c">Client / proveïdor</td></tr>
+  <tr><td>Control del client</td><td>Alt</td><td>Mitjà</td><td>Baix</td></tr>
+  <tr><td>Complexitat</td><td>Alta</td><td>Mitjana</td><td>Baixa</td></tr>
+ </tbody></table></div>
+ ${K('De IaaS a PaaS a SaaS, cada cop gestionem menys infraestructura nosaltres.')}`],
+ ['Avantatges i riscos',`
+ ${T(['Avantatges','Inconvenients i riscos'],[
+  ['Flexibilitat i escalabilitat','Dependència del proveïdor i d\'Internet'],
+  ['Menor inversió inicial','Costos recurrents'],
+  ['Desplegament ràpid','Privacitat'],
+  ['Actualitzacions fàcils','Configuracions incorrectes'],
+  ['Còpies i redundància','<em>Vendor lock-in</em>: difícil canviar de proveïdor']])}
+ ${W('Cloud no vol dir automàticament segur. La seguretat també depèn de com el configurem i el fem servir.')}`]
+ ],
+ act:{n:'ACT 1 · El cloud a la nostra empresa',ra:'ra3',dl:'Lliurament: 20/12/2026',req:['Classificar cada servei investigat com a IaaS, PaaS o SaaS.']},
+ emp:['Dels 5 serveis que investigueu, quants són SaaS? Té sentit per a una pime?','Hi ha dades a la vostra empresa que haurien d\'anar en un núvol privat?'],
+ keys:['Públic, privat i híbrid: on és la infraestructura i qui la comparteix.','IaaS, PaaS i SaaS: quanta responsabilitat té el client.','Vendor lock-in: el risc de no poder canviar de proveïdor.']
+},
+{d:'2026-11-24',tri:1,n:11,ra:'ra3',k:'teoria',
+ t:'DevOps i CI/CD',
+ lede:'Com passa el programari del portàtil del desenvolupador a producció de manera ràpida, segura i automatitzada.',
+ ag:['Sessió de treball ACT 1 RA3.','Teoria "DevOps".','Presentació de l\'ACT 2: DevOps.'],
+ sec:[
+ ['Què és DevOps?',`
+ <p><strong>DevOps</strong> és una cultura i un conjunt de pràctiques que integren els equips de <strong>desenvolupament</strong> (<em>Development</em>) i d'<strong>operacions</strong> (<em>Operations</em>).</p>
+ <p>Abans, desenvolupament escrivia el codi i "el passava" a operacions perquè el posés en marxa. Quan alguna cosa fallava, cadascú culpava l'altre. DevOps fa que tots dos treballin junts i automatitzin el camí fins a producció.</p>
+ <p>L'objectiu és que el programari passi de desenvolupament a producció de manera més <strong>ràpida, segura, automatitzada i fiable</strong>.</p>
+ ${K('DevOps = desenvolupament + operacions + col·laboració + automatització')}`],
+ ['El cicle DevOps',`
+ <p>És un cicle continu: cada nova versió torna a passar per totes les fases.</p>
+ ${F('Planificar','Codificar','Construir','Provar','Desplegar','Operar','Monitoritzar','↺ Planificar')}
+ <p>Alguns diagrames afegeixen una fase de <strong>Release</strong> (llançament) entre provar i desplegar. Representen el cicle amb un símbol d'infinit: la part esquerra és Dev i la dreta Ops.</p>`],
+ ['Eines per fase',`
+ <p>L'ACT 2 demana com a mínim una eina per fase. Aquí teniu un punt de partida:</p>
+ ${T(['Fase','Què es fa','Eines'],[
+  ['Plan','Organitzar tasques i prioritats','Jira, Trello, GitHub Projects, Notion'],
+  ['Code','Escriure i versionar el codi','Git, GitHub, GitLab, Bitbucket, VS Code'],
+  ['Build','Compilar i empaquetar','npm, Maven, Gradle, Docker'],
+  ['Test','Proves automàtiques','Jest, PHPUnit, JUnit, Playwright, Selenium'],
+  ['Deploy','Publicar la nova versió','GitHub Actions, GitLab CI/CD, Jenkins, Argo CD'],
+  ['Operate','Fer funcionar el servei','Docker, Kubernetes, Terraform, Ansible'],
+  ['Monitor','Controlar rendiment, errors i consums','Prometheus, Grafana, Datadog, UptimeRobot']])}`],
+ ['Conceptes clau',`
+ <h3>Control de versions</h3>
+ <p>Guarda l'historial de canvis del codi i permet treballar en equip sense trepitjar-se (branques, <em>pull requests</em>).</p>
+ <h3>Contenidors</h3>
+ <p>Un contenidor <strong>empaqueta l'aplicació amb les seves dependències</strong>, de manera que funciona igual al portàtil, al servidor de proves i a producció. Adéu al "al meu ordinador funciona". Eina: <strong>Docker</strong>.</p>
+ <h3>Orquestració</h3>
+ <p>Quan hi ha molts contenidors, cal algú que els arrenqui, els reparteixi i els reiniciï si cauen. Eina: <strong>Kubernetes</strong>.</p>
+ <h3>Monitorització</h3>
+ <p>Controlar rendiment, disponibilitat, errors, consums i incidències per detectar problemes abans que els vegin els clients.</p>`],
+ ['CI/CD',`
+ ${T(['Sigla','Nom','Què fa'],[
+  ['CI','Continuous Integration','Cada canvi al codi executa automàticament la compilació i les proves.'],
+  ['CD','Continuous Delivery','La nova versió queda preparada per publicar-se amb un clic.'],
+  ['CD','Continuous Deployment','La nova versió es publica automàticament si passa les proves.']])}
+ ${F('git push','Proves automàtiques','Build','Desplegament','Monitorització')}
+ <p>Exemple d'una <em>pipeline</em> mínima de GitHub Actions per a una web en Node.js. Cada <code>push</code> a <code>main</code> instal·la dependències i passa els tests:</p>
+<pre><code># .github/workflows/ci.yml
+name: CI
+on:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm test</code></pre>`],
+ ['DevOps aplicat a una empresa',`
+ ${EX(`<p>L'empresa desenvolupa una <strong>aplicació web per als clients</strong>:</p>${T(['Peça','Funció'],[['GitHub','Gestionar el codi'],['Proves automàtiques (CI)','Comprovar cada canvi'],['Docker','Empaquetar l\'aplicació'],['Cloud / PaaS','Allotjar-la'],['Base de dades cloud','Guardar la informació'],['Monitorització','Controlar que funciona'],['Ciberseguretat','Protegir l\'aplicació i les dades']])}${F('Desenvolupador','GitHub','Proves','Docker','Cloud / PaaS','Producció','Monitorització')}<p>L'empresa publica versions noves més ràpid i amb menys errors manuals.</p>`)}`]
+ ],
+ act:{n:'ACT 2 · DevOps',ra:'ra3',dl:'Lliurament: 20/12/2026',req:['Investigar què és DevOps i quines eines i serveis cloud faciliten el desenvolupament.','Mínim 1 eina per a cada fase del cicle (Plan, Code, Build…).','Per a cada eina: funció, fase, aplicació a l\'empresa i benefici.','Memòria tècnica, mínim 2 pàgines.']},
+ emp:['La vostra empresa té web, app o algun programari propi? Qui l\'actualitza i com?','Si demà cal canviar un preu a la web, quants passos manuals hi ha?','Quina fase del cicle us costaria més d\'automatitzar?'],
+ quiz:[['Quina diferència hi ha entre Continuous Delivery i Continuous Deployment?','A Delivery la versió queda llesta però algú decideix publicar-la. A Deployment es publica automàticament si passa les proves.'],['Per què un contenidor evita el problema de "al meu ordinador funciona"?','Perquè porta l\'aplicació i totes les seves dependències juntes, i s\'executa igual a qualsevol màquina.'],['En quina fase del cicle faries servir Grafana?','Monitorització.']],
+ keys:['DevOps és cultura i automatització, no només eines.','CI prova cada canvi; CD el prepara o el publica.','Docker empaqueta, Kubernetes orquestra.']
+},
+{d:'2026-12-01',tri:1,n:12,ra:'ra3',k:'treball',
+ t:'Escollir serveis cloud i repàs RA1–RA3',
+ lede:'Darrera sessió del trimestre: criteris per escollir serveis cloud i repàs per a l\'examen del 15/12.',
+ ag:['Sessió de treball ACT 1 i ACT 2 de la RA3.','Repàs per a l\'examen (avisar per Moodle).'],
+ sec:[
+ ['Com escollir serveis cloud',`
+ <p>Abans de contractar un servei cloud, l'empresa s'ha de preguntar:</p>
+ ${OL(['Quin problema volem solucionar?','Quins recursos necessitem?','Quantes persones l\'utilitzaran?','Quanta capacitat necessitem?','Quin cost tindrà?','Quins riscos de seguretat hi ha?','Quina dependència tindrem del proveïdor?','Podem migrar fàcilment a un altre servei?'])}`],
+ ['Mapa de conceptes RA1–RA3',`
+ ${T(['RA','Has de saber explicar'],[
+  ['RA1','Digitalització; IT vs OT amb exemples; integració IT-OT; pla d\'implementació.'],
+  ['RA2','Què són les THD; digitalització vs transformació digital; les 6 THD principals; tríada CIA; IoT; com es combinen i com s\'escullen.'],
+  ['RA3','Cloud i característiques; escalabilitat vs elasticitat; públic, privat i híbrid; IaaS, PaaS i SaaS; vendor lock-in; DevOps; CI/CD; contenidors i orquestració.']])}`],
+ ['L\'examen',`
+ <p>Examen tipus test al Moodle de les RA1, RA2 i RA3 el <strong>15/12/2026</strong>. Compta un 35% de la nota de cada RA.</p>`]
+ ],
+ quiz:[
+  ['Un sensor de vibració en una màquina és IT o OT?','OT: actua sobre el procés físic. Les dades que genera es poden gestionar després amb IT.'],
+  ['Escanejar factures és digitalització o transformació digital?','Digitalització. Seria transformació si, per exemple, el procés de facturació s\'automatitzés i les dades s\'analitzessin.'],
+  ['Quina lletra de la tríada CIA es veu afectada per un atac DDoS?','La disponibilitat.'],
+  ['Una empresa contracta Microsoft 365. Quin model de servei és?','SaaS.'],
+  ['Quina diferència hi ha entre escalabilitat i elasticitat?','Escalabilitat és poder ampliar recursos. Elasticitat és ampliar-los i reduir-los de manera dinàmica segons la demanda.'],
+  ['Què vol dir vendor lock-in?','La dificultat o el cost de canviar de proveïdor cloud un cop hi tens els serveis.'],
+  ['Quins 5 elements té un sistema IoT?','Objecte, sensor, connexió, dades i plataforma.'],
+  ['Què fa la integració contínua (CI)?','Executa automàticament la compilació i les proves cada vegada que s\'incorpora un canvi al codi.']],
+ act:{n:'ACT 1 Cloud i ACT 2 DevOps',ra:'ra3',dl:'Lliurament: 20/12/2026',req:['Sessió de treball de les dues activitats.']},
+ emp:['Passeu els 3 serveis cloud escollits per les 8 preguntes. Algun no supera la prova?'],
+ keys:['Escollir cloud = necessitat, capacitat, cost, risc i dependència.','Examen RA1–3: 15/12/2026.']
+},
+{d:'2026-12-08',tri:1,n:13,ra:'gen',k:'festiu',t:'Festa local',lede:'No hi ha classe.'},
+
+/* ===================== 2n TRIMESTRE ===================== */
+{d:'2026-12-15',tri:2,n:1,ra:'ra3',k:'examen',
+ t:'Examen RA1–RA3 i revisió de memòries',
+ lede:'Examen al Moodle i darrera sessió de treball abans del lliurament de les activitats de la RA3.',
+ ag:['Examen Moodle de les RA1, RA2 i RA3.','Sessió de treball ACT 1 i ACT 2 RA3 (lliurament 20/12). <strong>Fi RA3</strong>.'],
+ sec:[
+ ['Revisió final d\'una memòria tècnica',`
+ <p>Abans de lliurar, comproveu-ho tot amb la plantilla:</p>
+ ${T(['Apartat','Comprovació'],[
+  ['Portada','Activitat, mòdul i RA, nom de l\'empresa, membres del grup i curs.'],
+  ['Índex','Apartats i subapartats amb el número de pàgina.'],
+  ['Contingut','Manté els mateixos apartats que l\'enunciat. Les decisions estan justificades.'],
+  ['Imatges i taules','Relacionades amb el contingut i explicades.'],
+  ['Conclusions','Valoració final si l\'activitat la demana.'],
+  ['Webgrafia','Nom del recurs i URL de cada font.'],
+  ['Format','PDF, apartats numerats i extensió mínima respectada.']])}
+ ${W('La pregunta que es repeteix a les rúbriques: heu explicat què és una tecnologia, o heu explicat per què és útil per a la vostra empresa?')}`]
+ ],
+ act:{n:'ACT 1 Cloud i ACT 2 DevOps',ra:'ra3',dl:'Lliurament: 20/12/2026',req:['Últim dia de treball a classe.']},
+ keys:['La memòria segueix l\'estructura de l\'enunciat.','Cada decisió va justificada amb la vostra empresa.']
+},
+{d:'2026-12-22',tri:2,n:2,ra:'gen',k:'festiu',t:'Vacances de Nadal',lede:'No hi ha classe.'},
+{d:'2026-12-29',tri:2,n:3,ra:'gen',k:'festiu',t:'Vacances de Nadal',lede:'No hi ha classe.'},
+{d:'2027-01-05',tri:2,n:4,ra:'gen',k:'festiu',t:'Vacances de Nadal',lede:'No hi ha classe.'},
+{d:'2027-01-12',tri:2,n:5,ra:'ra4',k:'teoria',
+ t:'Què és la intel·ligència artificial',
+ lede:'Inici de la RA4: com funciona una aplicació d\'IA i en què es diferencia de la programació tradicional.',
+ ag:['<strong>Inici RA4</strong>. Teoria "RA4 - IA".','Presentació de l\'ACT 1: aplicació de la IA a la nostra empresa.'],
+ sec:[
+ ['Definició',`
+ <p>La <strong>intel·ligència artificial (IA)</strong> és el conjunt de tècniques i sistemes informàtics que permeten a una màquina fer tasques que associem amb la intel·ligència humana:</p>
+ ${UL(['Aprendre a partir de dades.','Reconèixer patrons.','Interpretar imatges i vídeos.','Comprendre i generar llenguatge.','Fer prediccions.','Prendre decisions.','Automatitzar tasques.'])}`],
+ ['Com funciona una aplicació d\'IA',`
+ ${F('Dades','Model','Predicció o decisió','Resultat')}
+ ${T(['Element','Què és'],[
+  ['Dades','Textos, imatges, àudio, números, registres, sensors, transaccions.'],
+  ['Model','Sistema matemàtic que ha après patrons a partir de les dades.'],
+  ['Predicció','El model aplica el que ha après a un cas nou.'],
+  ['Resultat','Predir, classificar, recomanar, generar contingut, detectar anomalies o executar una acció.']])}`],
+ ['IA vs. programació tradicional',`
+ ${T(['Programació tradicional','Intel·ligència artificial'],[
+  ['El programador escriu les regles','El sistema aprèn patrons de les dades'],
+  ['Si temperatura > 30 °C → ventilador','Analitza temperatura, humitat i consum i preveu quan caldrà refrigerar'],
+  ['Si compra > 5.000 € → sospitosa','Aprèn de milers de transaccions quins patrons indiquen frau']])}
+<pre><code>Tradicional:  regles + dades  →  resultat
+IA (ML):      dades + resultats coneguts  →  entrenament  →  model  →  predicció</code></pre>`]
+ ],
+ act:{n:'ACT 1 · Aplicació de la IA a la nostra empresa',ra:'ra4',dl:'Lliurament: 31/01/2027',req:['Identificar un problema o tasca millorable amb IA.','Proposar la solució: eina, dades necessàries, funcionament, procés i beneficis.','Demostració pràctica amb una eina existent (ChatGPT, Gemini, Copilot, Claude, n8n…).','Valoració: beneficis, limitacions, riscos, dades a protegir i viabilitat.','Memòria tècnica (mínim 4 pàgines) i vídeo de l\'aplicació funcionant.']},
+ emp:['Quina tasca repetitiva fa algú de la vostra empresa cada dia?','Quines dades teniu que podrien "ensenyar" alguna cosa a un model?'],
+ keys:['IA = sistemes que aprenen patrons i fan prediccions o decisions.','Dades → model → predicció → resultat.','La programació tradicional té regles; la IA les aprèn.']
+},
+{d:'2027-01-19',tri:2,n:6,ra:'ra4',k:'treball',
+ t:'Machine learning, deep learning i IA generativa',
+ lede:'Les grans famílies de la IA i com fer un bon prompt per a la demostració de l\'ACT 1.',
+ ag:['Teoria: tipus d\'aprenentatge, deep learning, IA generativa.','Càpsula: prompts per al prototip.','Sessió de treball ACT 1.'],
+ sec:[
+ ['Machine learning',`
+ <p>Branca de la IA que permet <strong>aprendre patrons a partir de dades</strong> per fer prediccions o decisions, sense programar totes les regles.</p>
+ ${T(['Tipus','Com aprèn','Exemple'],[
+  ['Supervisat','Amb dades que ja tenen la resposta (etiquetades).','Correus marcats com a spam / no spam.'],
+  ['No supervisat','Amb dades sense etiquetar; busca grups o patrons.','Segmentar clients amb comportaments similars.'],
+  ['Per reforç','Per prova i error, amb recompenses i penalitzacions.','Un robot que aprèn a arribar a un objectiu.']])}`],
+ ['Deep learning',`
+ <p>Branca del machine learning que fa servir <strong>xarxes neuronals amb moltes capes</strong>. És útil amb dades complexes: imatges, veu, traducció, llenguatge, conducció autònoma, generació de contingut.</p>
+ ${F('IA','Machine learning','Deep learning')}
+ <p>Cada concepte és un subconjunt de l'anterior.</p>`],
+ ['IA generativa',`
+ <p>IA capaç de <strong>crear contingut nou</strong>: text, imatges, àudio, vídeo i codi.</p>
+ ${T(['IA predictiva','IA generativa'],[
+  ['Prediu o classifica','Genera contingut'],
+  ['Predir vendes','Generar un text'],
+  ['Detectar frau','Crear una imatge'],
+  ['Preveure avaries','Generar codi']])}
+ ${EX('<p><strong>Predictiva</strong>: "La demanda de CPU augmentarà un 20% la setmana vinent."<br><strong>Generativa</strong>: "Escriu un correu al proveïdor per reposar l\'estoc de CPU."<br>Totes dues poden treballar juntes.</p>')}
+ ${W('La IA generativa pot ajudar a produir contingut, però no garanteix que sigui correcte. Sempre s\'ha de revisar.')}`],
+ ['Prompts per al vostre prototip',`
+ <p>Si la vostra demo és un xatbot o un assistent, la qualitat depèn molt de les instruccions. Un bon prompt de sistema té quatre parts:</p>
+ ${T(['Part','Exemple'],[
+  ['Rol','Ets l\'assistent d\'atenció al client de Bicis Montsant.'],
+  ['Context','Horari, productes, preus, política de devolucions…'],
+  ['Tasca i límits','Respon només sobre la botiga. Si no ho saps, deriva a un treballador.'],
+  ['Format','Respostes curtes, en català, amb to proper.']])}
+ <p>Per automatitzar tasques sense programar gaire, l'eina recomanada és <strong>n8n</strong>.</p>`]
+ ],
+ act:{n:'ACT 1 · Aplicació de la IA a la nostra empresa',ra:'ra4',dl:'Lliurament: 31/01/2027',req:['Sessió de treball: construir la demostració.']},
+ emp:['La vostra solució és predictiva, generativa o les dues coses?','Quin tipus d\'aprenentatge faria servir?'],
+ keys:['Supervisat, no supervisat i per reforç.','IA ⊃ ML ⊃ DL.','Predictiva prediu; generativa crea.']
+},
+{d:'2027-01-26',tri:2,n:7,ra:'ra4',k:'treball',
+ t:'NLP, LLM, visió artificial i riscos de la IA',
+ lede:'Les aplicacions més visibles de la IA, els seus riscos i com saber si aporta valor a l\'empresa.',
+ ag:['Teoria: NLP, LLM, visió artificial, riscos i implementació.','Sessió de treball ACT 1 (lliurament 31/01). <strong>Fi RA4</strong>.'],
+ sec:[
+ ['NLP i LLM',`
+ <p>El <strong>processament del llenguatge natural (NLP)</strong> permet treballar amb llenguatge humà: xatbots, assistents, traducció, anàlisi de sentiments, classificació, resums, transcripció.</p>
+ <p>Els <strong>LLM</strong> (grans models de llenguatge) s'entrenen amb grans quantitats de text i poden respondre, resumir, traduir, generar i explicar codi.</p>
+ ${T(['Terme','Què processa','Què fa','Sempre genera?'],[
+  ['IA generativa','Text, imatges, àudio, vídeo, codi','Crea contingut','Sí'],
+  ['NLP','Text i veu','Analitza, classifica, tradueix','No (un filtre d\'spam no genera res)'],
+  ['LLM','Text i codi (a vegades multimodal)','Entén context i genera text','Sí']])}
+ ${K('La IA generativa és la categoria; els LLM en són una implementació concreta.')}`],
+ ['Visió artificial',`
+ <p>Permet analitzar i interpretar imatges o vídeos: reconèixer objectes, detectar persones, identificar defectes, llegir documents.</p>
+ ${F('Càmera','Imatge','IA','Defecte detectat','Actuació')}`],
+ ['Riscos de la IA',`
+ ${T(['Risc','Què vol dir'],[
+  ['Errors','Pot donar resultats incorrectes.'],
+  ['Biaixos','Si les dades d\'entrenament tenen biaixos, el model els reprodueix.'],
+  ['Privacitat','Ús de dades personals.'],
+  ['Seguretat','Atacs i manipulacions del model, o ús de la IA per atacar.'],
+  ['Dependència','Dependre massa d\'una eina o proveïdor.'],
+  ['Al·lucinacions','Informació que sembla correcta però és falsa.']])}`],
+ ['Implementar IA i mesurar-ne el valor',`
+ ${OL(['Identificar el problema.','Analitzar si tenim les dades.','Escollir el tipus d\'IA.','Desenvolupar o contractar la solució.','Fer proves.','Integrar-la amb els sistemes.','Supervisar.','Avaluar si ha millorat res.'])}
+ ${T(['Indicador','Abans','Després'],[['Temps d\'una tasca','30 min','10 min'],['Errors','15','5'],['Cost mensual','0 €','50 €'],['Temps de resposta','24 h','2 h']])}
+ <p>Sense indicadors no podem dir si la IA ha valgut la pena.</p>`],
+ ['IA per sectors',`
+ ${T(['Sector','Aplicacions'],[
+  ['Indústria','Manteniment predictiu, control de qualitat, optimització'],
+  ['Comerç','Recomanacions, predicció de demanda, detecció de frau'],
+  ['Transport','Optimització de rutes, gestió de flotes'],
+  ['Salut','Anàlisi d\'imatges mèdiques, suport al diagnòstic'],
+  ['Informàtica','Generació de codi, vulnerabilitats, anàlisi de logs, tests']])}`]
+ ],
+ act:{n:'ACT 1 · Aplicació de la IA a la nostra empresa',ra:'ra4',dl:'Lliurament: 31/01/2027',req:['Valoració final: beneficis, limitacions, riscos i viabilitat.','No oblideu el vídeo de la demostració.']},
+ emp:['Quins indicadors fareu servir per demostrar que la vostra IA millora alguna cosa?','Quines dades de clients veuria la IA? Cal protegir-les?'],
+ keys:['NLP treballa amb llenguatge; LLM el genera.','Al·lucinació: resposta falsa que sembla certa.','Mesureu abans i després.']
+},
+{d:'2027-02-02',tri:2,n:8,ra:'ra5',k:'teoria',
+ t:'Les dades i el Big Data',
+ lede:'Inici de la RA5: per què les dades són un actiu i com es classifiquen.',
+ ag:['<strong>Inici RA5</strong>. Teoria "RA5 - Big Data & Cyber" (part 1).','Presentació de l\'ACT 1: Big Data a la vostra empresa.'],
+ sec:[
+ ['La importància de les dades',`
+ <p>En una economia digital, les dades són un dels actius més importants d'una empresa: clients, treballadors, vendes, productes, aplicacions, xarxes, registres i logs.</p>
+ ${F('Dades','Informació','Coneixement','Decisions')}
+ ${EX('<p>Analitzant les vendes dels últims anys, una empresa detecta quins productes tenen més demanda i decideix quant estoc ha de tenir.</p>')}`],
+ ['Les 5 V del Big Data',`
+ ${T(['V','Significat'],[
+  ['Volum','Gran quantitat de dades'],
+  ['Velocitat','Rapidesa amb què es generen i processen'],
+  ['Varietat','Formats i tipus diferents'],
+  ['Veracitat','Fiabilitat i qualitat'],
+  ['Valor','Utilitat que en podem treure']])}`],
+ ['Tipus de dades segons l\'estructura',`
+ ${T(['Tipus','Descripció','Exemples'],[
+  ['Estructurades','Files i columnes, estructura definida','Taula de clients, vendes en una BBDD'],
+  ['Semiestructurades','Certa estructura, no rígida','JSON, XML, alguns logs'],
+  ['No estructurades','Sense estructura fixa','Imatges, vídeos, àudios, correus, documents']])}
+<pre><code>{ "client": "Anna", "producte": "Portàtil", "preu": 850, "etiquetes": ["oferta", "online"] }</code></pre>
+ <p>Un JSON com aquest és semiestructurat: té camps, però cada registre en pot tenir de diferents.</p>`]
+ ],
+ act:{n:'ACT 1 · Big Data a la vostra empresa',ra:'ra5',dl:'Lliurament: 21/03/2027',req:['Mínim 5 tipus de dades: qui les usa, on es guarden i importància.','Mínim 5 amenaces de ciberseguretat.','Pla d\'actuació: mesures per nivells i cicle de vida de les dades.','Mínim 3 aplicacions d\'anàlisi de dades.','RGPD aplicat a l\'empresa.','Memòria tècnica, mínim 4 pàgines.']},
+ emp:['Feu una llista de totes les dades que genera la vostra empresa en un dia.','Quines són estructurades i quines no?'],
+ keys:['Les dades són un actiu.','Volum, velocitat, varietat, veracitat i valor.','Estructurades, semiestructurades i no estructurades.']
+},
+{d:'2027-02-09',tri:2,n:9,ra:'gen',k:'festiu',t:'Festa local',lede:'No hi ha classe.'},
+{d:'2027-02-16',tri:2,n:10,ra:'ra5',k:'treball',
+ t:'Ciberseguretat: CIA i amenaces',
+ lede:'Què hem de protegir i de què ens hem de protegir.',
+ ag:['Teoria: tríada CIA i principals amenaces.','Sessió de treball ACT 1 RA5.'],
+ sec:[
+ ['La tríada CIA',`
+ ${T(['Principi','Definició','Exemple d\'atac'],[
+  ['Confidencialitat','Només les persones autoritzades accedeixen a la informació.','Fuita de la base de dades de clients'],
+  ['Integritat','La informació no es modifica sense autorització.','Algú canvia el número de compte d\'una factura'],
+  ['Disponibilitat','La informació està disponible quan cal.','Ransomware que bloqueja els servidors']])}`],
+ ['Principals amenaces',`
+ ${T(['Amenaça','Què és'],[
+  ['Phishing','Engany per aconseguir informació, normalment amb correus o webs falses.'],
+  ['Vishing','Phishing per telèfon o veu, cada cop més habitual.'],
+  ['Ransomware','Xifra o bloqueja fitxers i demana un rescat.'],
+  ['Malware','Programari maliciós en general: virus, troians, spyware…'],
+  ['Virus','S\'enganxa a altres fitxers i es reprodueix.'],
+  ['Troià','Sembla legítim però fa accions malicioses.'],
+  ['Spyware','Recull informació de l\'usuari sense que ho sàpiga.'],
+  ['Enginyeria social','Manipulació psicològica de les persones.'],
+  ['Robatori de credencials','Usuaris, contrasenyes, tokens o claus d\'accés.'],
+  ['Fuita de dades','Exposició de dades per atac, error humà o mala configuració.']])}
+ ${K('No sempre s\'ataca la tecnologia. De vegades s\'ataca la persona.')}`],
+ ['Què diu l\'informe M-Trends 2026',`
+ <p>L'informe anual M-Trends (Mandiant) analitza incidents reals. A classe en mirem tres coses:</p>
+ ${UL(['Quins sectors són els objectius principals dels ciberdelinqüents.','Els vectors d\'atac inicials més habituals: el phishing tradicional ha evolucionat cap al <strong>voice phishing</strong>.','El <strong>dwell time</strong>: el temps que triga una empresa a adonar-se que l\'han atacat, i com ha evolucionat des del 2018.'])}`]
+ ],
+ act:{n:'ACT 1 · Big Data a la vostra empresa',ra:'ra5',dl:'Lliurament: 21/03/2027',req:['Sessió de treball: identificació de les 5 amenaces.']},
+ emp:['Quina de les vostres dades afectaria més la confidencialitat si es filtrés?','Qui de la vostra empresa és més vulnerable a un atac d\'enginyeria social?'],
+ keys:['CIA: confidencialitat, integritat, disponibilitat.','El vishing creix.','Dwell time: quant triguem a detectar l\'atac.']
+},
+{d:'2027-02-23',tri:2,n:11,ra:'ra5',k:'treball',
+ t:'Mesures de protecció i RGPD',
+ lede:'Com protegir la informació a cada nivell i què exigeix la llei sobre les dades personals.',
+ ag:['Teoria: mesures de protecció, cicle de vida de les dades i RGPD.','Sessió de treball ACT 1 RA5.'],
+ sec:[
+ ['Mesures per nivells',`
+ ${T(['Nivell','Mesures'],[
+  ['Equips i sistemes','Actualitzacions, antivirus o EDR, tallafoc, xifratge, còpies de seguretat'],
+  ['Usuaris','Contrasenyes robustes i úniques, MFA, formació, mínim privilegi'],
+  ['Xarxa','Firewall, segmentació, VPN, Wi-Fi segur, monitorització'],
+  ['Dades','Xifratge, control d\'accés, còpies, eliminació segura']])}
+ ${K('Mínim privilegi: cada persona té només els permisos que necessita per fer la seva feina.')}`],
+ ['Cicle de vida de les dades',`
+ ${F('Obtenció','Emmagatzematge','Tractament','Compartició','Eliminació')}
+ <p>L'ACT 1 demana explicar com gestiona l'empresa les dades a cada fase i quina protecció hi aplica.</p>`],
+ ['RGPD i LOPDGDD',`
+ <p>Les empreses que tracten <strong>dades personals</strong> han de complir el <strong>RGPD</strong> (Reglament General de Protecció de Dades, UE). A Espanya s'hi afegeix la <strong>LOPDGDD</strong> (2018).</p>
+ <p><strong>Dades personals</strong>: les que identifiquen una persona directament o indirectament (nom, correu, telèfon, adreça, identificadors, algunes adreces IP).</p>
+ ${T(['Principi','Què vol dir'],[
+  ['Finalitat','Es recullen per a una finalitat concreta.'],
+  ['Minimització','Només les necessàries.'],
+  ['Exactitud','Correctes i actualitzades.'],
+  ['Conservació','No més temps del necessari.'],
+  ['Seguretat','Protegides d\'accessos, canvis o pèrdues no autoritzades.']])}
+ ${EX('<p>Un formulari de newsletter només necessita el correu. Demanar també el DNI i la data de naixement incompliria el principi de minimització.</p>')}`]
+ ],
+ act:{n:'ACT 1 · Big Data a la vostra empresa',ra:'ra5',dl:'Lliurament: 21/03/2027',req:['Sessió de treball: pla d\'actuació i RGPD.']},
+ emp:['Quines dades personals tracta la vostra empresa i amb quina finalitat?','Quant de temps les guardeu? Està justificat?','Teniu MFA a tot arreu on caldria?'],
+ keys:['Protecció en 4 nivells: sistemes, usuaris, xarxa i dades.','Cicle de vida: obtenir, guardar, tractar, compartir, eliminar.','RGPD: finalitat, minimització, exactitud, conservació, seguretat.']
+},
+{d:'2027-03-02',tri:2,n:12,ra:'ra5',k:'treball',
+ t:'Data warehouse, data lake i anàlisi de dades',
+ lede:'On es guarden les dades per analitzar-les i com en traurem gràfics amb Python.',
+ ag:['Teoria: data warehouse vs data lake.','Presentació de l\'ACT 2: anàlisi de dades de la nostra empresa.','Sessió de treball ACT 1 i ACT 2.'],
+ sec:[
+ ['Data warehouse',`
+ <p>Sistema d'emmagatzematge orientat a l'<strong>anàlisi de dades estructurades</strong>, que reuneix informació de diversos sistemes de l'empresa. S'utilitza per a informes, estadístiques i <em>business intelligence</em>.</p>`],
+ ['Data lake',`
+ <p>Emmagatzema <strong>grans quantitats de dades en qualsevol format</strong> (estructurades, semiestructurades i no estructurades), majoritàriament en el seu format original, per analitzar-les després.</p>
+ ${F('Vendes + logs + documents + imatges + sensors','Data lake')}`],
+ ['Comparativa',`
+ ${T(['','Data warehouse','Data lake'],[
+  ['Dades','Principalment estructurades','Estructurades i no estructurades'],
+  ['Objectiu','Anàlisi i informes','Emmagatzematge i anàlisi'],
+  ['Estructura','Definida','Flexible'],
+  ['Exemple','Vendes i facturació','Vendes + logs + imatges + documents']])}`],
+ ['Tot connectat',`
+ ${FV('Dades','Data warehouse / data lake','Big Data','Anàlisi i decisions','Ciberseguretat i RGPD')}
+ ${K('Recollir → emmagatzemar → analitzar → utilitzar → protegir.')}`],
+ ['Analitzar dades amb Python',`
+ <p>A l'ACT 2 adaptareu un generador de dades i una app d'anàlisi a la vostra empresa.</p>
+ ${T(['Llibreria','Per a què'],[['pandas','Llegir el CSV i agrupar dades'],['matplotlib / seaborn','Fer gràfics'],['streamlit','Mostrar-los en una pàgina web interactiva']])}
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install pandas matplotlib seaborn streamlit
+streamlit run app.py</code></pre>
+<pre><code>import pandas as pd
+df = pd.read_csv("vendes.csv")
+print(df.groupby("categoria")["import"].sum().sort_values(ascending=False))</code></pre>`]
+ ],
+ act:{n:'ACT 2 · Anàlisi de dades de la nostra empresa',ra:'ra5',dl:'Lliurament: 21/03/2027',req:['Adaptar el generador de dades i generar un CSV coherent amb l\'empresa.','Gràfics mínims: vendes per categoria, per regió o criteri propi, evolució temporal.','Interpretar cada gràfic i proposar decisions.','App Streamlit amb títol, gràfics i explicacions.','Lliurar: carpeta amb .py i CSV, vídeo i memòria (màxim 6 pàgines).']},
+ emp:['La vostra empresa necessita un data warehouse, un data lake o res d\'això?','Quins camps hauria de tenir el CSV de vendes de la vostra empresa?'],
+ keys:['Warehouse: estructurat i per informes.','Lake: qualsevol format, en brut.','pandas + seaborn + streamlit per a l\'ACT 2.']
+},
+
+/* ===================== 3r TRIMESTRE ===================== */
+{d:'2027-03-09',tri:3,n:1,ra:'ra5',k:'treball',
+ t:'Del gràfic a la decisió i repàs RA4–RA5',
+ lede:'Com interpretar els gràfics de l\'ACT 2 i repàs per a l\'examen del 16/03.',
+ ag:['Càpsula: interpretar gràfics.','Repàs per a l\'examen RA4–RA5.','Sessió de treball ACT 1 i ACT 2.'],
+ sec:[
+ ['Interpretar un gràfic',`
+ <p>Per a cada gràfic de l'ACT 2 cal respondre quatre preguntes:</p>
+ ${T(['Pregunta','Exemple'],[
+  ['Què representa?','Vendes mensuals de 2026 per categoria.'],
+  ['Quina informació obtenim?','Els accessoris són el 40% de les vendes.'],
+  ['Quina tendència hi ha?','Les vendes cauen cada agost i pugen al desembre.'],
+  ['Quina decisió permet prendre?','Reduir estoc a l\'estiu i fer campanya a novembre.']])}
+ ${W('Descriure un gràfic ("la barra blava és més alta") no és interpretar-lo. Cal arribar fins a la decisió.')}`],
+ ['Mapa de conceptes RA4–RA5',`
+ ${T(['RA','Has de saber explicar'],[
+  ['RA4','IA vs programació tradicional; ML supervisat, no supervisat i per reforç; deep learning; predictiva vs generativa; NLP, LLM, visió artificial; riscos; passos per implementar; indicadors.'],
+  ['RA5','Valor de les dades; 5 V; tipus de dades; warehouse vs lake; CIA; amenaces; mesures per nivells; RGPD i principis.']])}`]
+ ],
+ quiz:[
+  ['Un sistema agrupa clients per comportament sense etiquetes prèvies. Quin tipus d\'aprenentatge és?','No supervisat.'],
+  ['Què és una al·lucinació en IA generativa?','Una resposta que sembla correcta però és falsa.'],
+  ['Un filtre de spam és IA generativa?','No. És NLP que classifica text, però no genera contingut nou.'],
+  ['Un fitxer JSON és una dada estructurada, semiestructurada o no estructurada?','Semiestructurada.'],
+  ['On guardaries imatges, logs i vendes junts en format original?','En un data lake.'],
+  ['Quin principi del RGPD incompleix demanar dades que no necessites?','La minimització.'],
+  ['Què és el principi de mínim privilegi?','Cada usuari té només els permisos imprescindibles per a la seva feina.']],
+ act:{n:'ACT 1 i ACT 2 RA5',ra:'ra5',dl:'Lliurament: 21/03/2027',req:['Sessió de treball.']},
+ keys:['Interpretar = arribar a la decisió.','Examen RA4–5: 16/03/2027.']
+},
+{d:'2027-03-16',tri:3,n:2,ra:'ra5',k:'examen',
+ t:'Examen RA4–RA5',
+ lede:'Examen al Moodle i última sessió de treball de la RA5.',
+ ag:['Examen Moodle de les RA4 i RA5.','Sessió de treball ACT 1 i ACT 2 (lliurament 21/03). <strong>Fi RA5</strong>.'],
+ sec:[
+ ['Abans de lliurar l\'ACT 2',`
+ ${UL(['La carpeta comprimida conté els .py modificats i el CSV de la vostra empresa.','Els noms de productes, categories i regions són de la vostra empresa, no de l\'exemple.','El vídeo mostra l\'app Streamlit funcionant.','La memòria (màxim 6 pàgines) explica el codi rellevant, mostra els gràfics, els interpreta i en treu conclusions.'])}`]
+ ],
+ act:{n:'ACT 1 i ACT 2 RA5',ra:'ra5',dl:'Lliurament: 21/03/2027',req:['Últim dia de treball a classe.']},
+ keys:['Revisar que tot el lliurament és de la vostra empresa.']
+},
+{d:'2027-03-23',tri:3,n:3,ra:'gen',k:'festiu',t:'Setmana Santa',lede:'No hi ha classe.'},
+{d:'2027-03-30',tri:3,n:4,ra:'ra6',k:'teoria',
+ t:'El projecte final de transformació digital',
+ lede:'Inici de la RA6: posar en comú tot el curs en una sola empresa digitalitzada.',
+ ag:['<strong>Inici RA6</strong>. Presentació del projecte final.','Muntar almenys 1 element per RA a l\'empresa.','Inici de la preparació de les presentacions.'],
+ sec:[
+ ['Arribem al projecte final',`
+ <p>Durant les 5 primeres RAs heu transformat la vostra empresa pas a pas. Ara cal mostrar <strong>com era al principi i com ha acabat</strong>.</p>
+ ${T(['RA','Element que podeu incorporar'],[
+  ['RA1','IT, OT o digitalització d\'un procés'],
+  ['RA2','Una o diverses THD'],
+  ['RA3','Solució cloud o pipeline DevOps'],
+  ['RA4','Aplicació d\'IA'],
+  ['RA5','Big Data, gestió de dades o ciberseguretat']])}
+ ${K('No es tracta d\'enumerar tecnologies, sinó d\'explicar com s\'integren a l\'empresa i quin impacte tenen.')}`],
+ ['Les solucions poden evolucionar',`
+ ${UL(['Mantenir les eines que ja vau incorporar.','Perfeccionar-les o ampliar-les.','Substituir una tecnologia per una alternativa millor.','Afegir tecnologies noves.'])}
+ <p>Amb el que sabeu ara, podeu prendre decisions més ben justificades que a l'octubre.</p>`],
+ ['Estructura del projecte',`
+ ${T(['Part','Contingut'],[
+  ['1. Empresa inicial','A què es dedica, què ofereix, com funcionava, quins processos i sistemes tenia.'],
+  ['2. Transformació digital','Per a cada RA: què heu incorporat, per què, com funciona, quin problema resol i quins beneficis aporta.'],
+  ['3. Empresa final','Com ha quedat. Si podeu, mostreu-ho funcionant.'],
+  ['4. Valoració final','Canvis més importants, beneficis, nous riscos i millores futures.']])}`]
+ ],
+ act:{n:'ACT 1 · Entrega del projecte final',ra:'ra6',dl:'Presentacions: 27/04, 04/05 i 11/05/2027',req:['Presentació grupal de 10 a 15 minuts.','Mínim 1 element de cada RA integrat a l\'empresa.','Demostració pràctica sempre que sigui possible.']},
+ emp:['Recupereu la fitxa de l\'ACT 0. Què ha canviat des de setembre?','Quin element de cada RA escolliu? Encaixen entre ells?'],
+ keys:['De l\'empresa inicial a l\'empresa digital.','Mínim un element per RA, ben integrat.']
+},
+{d:'2027-04-06',tri:3,n:5,ra:'ra6',k:'treball',
+ t:'Integrar les solucions i preparar demos',
+ lede:'Com connectar tots els elements en un sol sistema i com demostrar que funciona.',
+ ag:['Càpsula: l\'arquitectura de l\'empresa digital.','Sessió de treball.'],
+ sec:[
+ ['Dibuixar l\'empresa digital',`
+ <p>Un diagrama que connecti totes les peces ajuda molt a la presentació. Exemple per a una botiga de bicicletes:</p>
+ ${FV('Web de la botiga desplegada amb CI/CD a un PaaS (RA3)','Sensors d\'estoc al magatzem connectats al núvol (RA1 · OT + RA2 · IoT)','Xatbot d\'atenció al client amb un LLM (RA4)','Dashboard de vendes amb Streamlit (RA5)','MFA, còpies i RGPD a tot el sistema (RA5)')}
+ <p>La pregunta que ha de respondre el diagrama: <strong>com es passen informació aquests elements?</strong></p>`],
+ ['Quines demos podeu fer',`
+ ${T(['RA','Idees de demostració'],[
+  ['RA1','Formulari digital que substitueix un procés en paper; simulació d\'un sensor.'],
+  ['RA2','Prototip IoT, maqueta de RA, simulació d\'un flux combinat.'],
+  ['RA3','Web desplegada al núvol; pipeline de GitHub Actions passant.'],
+  ['RA4','Xatbot de l\'empresa; automatització amb n8n.'],
+  ['RA5','App Streamlit amb les vostres dades; política de seguretat aplicada.']])}
+ ${W('Si una demo depèn d\'un servei extern o d\'una configuració complexa, graveu-la abans. Un vídeo curt evita els problemes del directe.')}
+ <p>Si no podeu implementar una solució completa, un <strong>prototip, simulació o maqueta</strong> també serveix per entendre com funcionaria.</p>`]
+ ],
+ act:{n:'ACT 1 · Entrega del projecte final',ra:'ra6',dl:'Presentacions: 27/04, 04/05 i 11/05/2027',req:['Sessió de treball: integrar elements i preparar demos.']},
+ emp:['Feu el diagrama de la vostra empresa digital. Hi ha alguna peça aïllada?','Quina demo ensenyareu de cada RA?'],
+ keys:['Les peces s\'han de connectar, no només sumar.','Demo en directe o gravada.']
+},
+{d:'2027-04-13',tri:3,n:6,ra:'ra6',k:'treball',
+ t:'Com preparar una bona presentació',
+ lede:'Estructurar 10–15 minuts perquè s\'entengui el recorregut de l\'empresa.',
+ ag:['Càpsula: estructura i recursos visuals.','Sessió de treball.'],
+ sec:[
+ ['Repartiment del temps',`
+ ${T(['Bloc','Temps orientatiu'],[
+  ['Presentació del grup i l\'empresa inicial','2 min'],
+  ['Problemes i necessitats de partida','1 min'],
+  ['Transformació per RA (5 blocs)','6–7 min'],
+  ['Demostració','2–3 min'],
+  ['Empresa final i valoració','2 min'],
+  ['Total','10–15 min']])}`],
+ ['Diapositives que funcionen',`
+ ${UL(['Una idea per diapositiva.','Poques paraules: les diapositives acompanyen, no es llegeixen.','Un esquema "abans i després" de l\'empresa al principi i al final.','Captures o vídeos de les solucions reals.','Mateix estil a totes les diapositives.'])}
+ <p>L'eina és lliure: PowerPoint, Canva, Google Slides…</p>`],
+ ['Parlar en grup',`
+ ${UL(['Tots els membres parlen un temps semblant.','Cadascú ha de saber explicar i defensar qualsevol part.','Assageu amb cronòmetre.'])}`]
+ ],
+ act:{n:'ACT 1 · Entrega del projecte final',ra:'ra6',dl:'Presentacions: 27/04, 04/05 i 11/05/2027',req:['Sessió de treball: preparar diapositives.']},
+ emp:['Escriviu en una frase com era la vostra empresa al setembre i com és ara.'],
+ keys:['10–15 minuts, ni més ni menys.','Una idea per diapositiva.','Tothom parla.']
+},
+{d:'2027-04-20',tri:3,n:7,ra:'ra6',k:'treball',
+ t:'Assaig i revisió amb la rúbrica',
+ lede:'Última sessió abans de les presentacions: comprovar el projecte amb els 8 criteris de la rúbrica.',
+ ag:['Revisió amb la rúbrica.','Assaig de la presentació.'],
+ sec:[
+ ['Els 8 criteris de la rúbrica',`
+ <p>Cada criteri puntua de 0 a 3 (màxim 24 punts). Per tenir un 3:</p>
+ ${T(['Criteri','Per arribar a l\'excel·lent'],[
+  ['1. Evolució de l\'empresa','Explicar clarament el camí de l\'empresa inicial a la digitalitzada.'],
+  ['2. Integració de les RA1–5','Mínim un element de cada RA i com contribueixen junts.'],
+  ['3. Coherència','Solucions relacionades entre elles i amb les necessitats.'],
+  ['4. Justificació','Arguments sòlids: necessitats, beneficis, recursos, limitacions i riscos.'],
+  ['5. Funcionament pràctic','Demostració clara i efectiva quan és possible.'],
+  ['6. Impacte empresarial','Com ha millorat l\'empresa en processos, serveis, eficiència i decisions.'],
+  ['7. Comunicació oral','Clara, segura, professional i amb participació equilibrada.'],
+  ['8. Estructura i temps','Recursos visuals adequats i entre 10 i 15 minuts.']])}`]
+ ],
+ act:{n:'ACT 1 · Entrega del projecte final',ra:'ra6',dl:'Presentacions: 27/04, 04/05 i 11/05/2027',req:['Assaig complet cronometrat.']},
+ emp:['Puntueu-vos vosaltres mateixos cada criteri. On teniu menys d\'un 3?'],
+ keys:['24 punts, 8 criteris.','Assajar amb cronòmetre.']
+},
+{d:'2027-04-27',tri:3,n:8,ra:'ra6',k:'present',
+ t:'Presentacions (I)',
+ lede:'Primera jornada de presentacions del projecte final.',
+ ag:['Presentacions dels grups.'],
+ sec:[
+ ['Mentre presenten els altres',`
+ <p>Escoltar també és part de l'aprenentatge. Per a cada grup, penseu una pregunta:</p>
+ ${UL(['Per què vau escollir aquesta tecnologia i no una altra?','Quant costaria implementar-ho de veritat?','Quin risc nou apareix amb aquesta solució?','Què faríeu diferent si comencéssiu ara?'])}`]
+ ],
+ keys:['10–15 minuts per grup.','Una pregunta per grup.']
+},
+{d:'2027-05-04',tri:3,n:9,ra:'ra6',k:'present',t:'Presentacions (II)',lede:'Segona jornada de presentacions del projecte final.',ag:['Presentacions dels grups.'],
+ sec:[['Recordatori',`<p>Durada de 10 a 15 minuts. Tots els membres participen. Si hi ha demo en directe, tingueu el vídeo de reserva preparat.</p>`]]},
+{d:'2027-05-11',tri:3,n:10,ra:'ra6',k:'present',t:'Presentacions (III) i tancament',lede:'Última jornada de presentacions i tancament del mòdul.',ag:['Presentacions dels grups.','Tancament del mòdul.'],
+ sec:[['Què ens emportem del curs',`
+ ${F('Empresa senzilla','IT i OT','THD','Cloud i DevOps','IA','Dades i seguretat','Empresa digital')}
+ ${K('Al final del mòdul heu de ser capaços d\'entendre com la tecnologia pot transformar una empresa i de prendre decisions justificades sobre la seva digitalització.')}`]]}
+];
+
+/* ---------- imatges (captures de les notes de la docent) ---------- */
+const IMG={
+ s20261013:{'Què són les THD?':[['20260922091409','Les tecnologies habilitadores de la Indústria 4.0.']]},
+ s20261020:{'Big Data i analítica':[['20260922091307','Les empreses generen dades de moltes fonts diferents.'],['20260922094550','Arquitectura de dades: de les fonts (ERP, CRM, fitxers) fins a l\'anàlisi i els informes.']],
+  'Cloud computing':[['20260922095020','Servidors, emmagatzematge, bases de dades i aplicacions al núvol.']],
+  'Ciberseguretat':[['20260922095438','Amenaces habituals contra aplicacions web.'],['20260922095620','La tríada CIA: confidencialitat, integritat i disponibilitat.']]},
+ s20261027:{'Realitat augmentada i realitat virtual':[['20260922152149','Realitat virtual (entorn digital) i realitat augmentada (informació sobre el món real).']],
+  'Internet de les coses (IoT)':[['20260922153033','Objectes connectats: càmeres, termòstats, vehicles, electrodomèstics, rellotges…']]},
+ s20261110:{'Què és el cloud computing?':[['20260924155539','Recursos que podem consumir des del núvol.']],
+  'Sis característiques':[['20260924155850','Escalabilitat: el servei creix amb la demanda.'],['20260924160034','Escalar verticalment (scale-up, més potència) o horitzontalment (scale-out, més màquines).']]},
+ s20261117:{'Models de desplegament':[['20260924160532','Núvol públic, híbrid i privat.']],
+  'Models de servei':[['20260924162157','La metàfora del cotxe: IaaS és comprar-lo, PaaS llogar-lo i SaaS agafar un taxi.'],['20260924162209','Exemples reals de proveïdors a cada nivell.'],['20260924161539','Què gestiona el client (blau) i què el proveïdor (vermell) a cada model.']]},
+ s20261124:{'El cicle DevOps':[['20260924163004','El cicle DevOps en forma d\'infinit: Dev a l\'esquerra, Ops a la dreta.']],
+  'CI/CD':[['20260924163658','Integració contínua (CI) i desplegament continu (CD).']]},
+ s20270112:{'Com funciona una aplicació d\'IA':[['20260926175712','De les dades d\'entrada al resultat final.']]},
+ s20270119:{'Machine learning':[['20260926181329','Machine learning i les seves aplicacions.'],['20260926184907','Els tres tipus d\'aprenentatge: supervisat, no supervisat i per reforç.']],
+  'Deep learning':[['20260926185134','Xarxa neuronal profunda: capa d\'entrada, capes ocultes i capa de sortida.']],
+  'IA generativa':[['20260926190252','IA ⊃ machine learning ⊃ deep learning ⊃ IA generativa.'],['20260926190945','IA predictiva vs. IA generativa.']]},
+ s20270126:{'NLP i LLM':[['20260926193935','Processament del llenguatge natural (NLP).'],['20260926191040','Què pot fer un LLM: respondre, analitzar sentiments, descriure imatges…']],
+  'Visió artificial':[['20260926191834','Detecció d\'objectes en una imatge de carrer.']]},
+ s20270202:{'Les 5 V del Big Data':[['20260928084202','Big Data: conjunts de dades grans, diversos i que creixen ràpidament.'],['20260928084053','Les V del Big Data.']],
+  'Tipus de dades segons l\'estructura':[['20260928084441','Dades no estructurades, semiestructurades i estructurades.']]},
+ s20270216:{'La tríada CIA':[['20260928085310','Confidencialitat, integritat i disponibilitat.']],
+  'Principals amenaces':[['20260929084535','Tipus de malware.']],
+  'Què diu l\'informe M-Trends 2026':[['20260929085920','Sectors més atacats el 2025.'],['20260929085931','Vector d\'infecció inicial el 2025: el voice phishing ja supera el phishing per correu.'],['20260929085941','El phishing per correu com a vector inicial cau any rere any (2022–2025).'],['20260929090555','Dwell time medià en dies (2011–2025).'],['20260929090703','Distribució del dwell time (2018–2025).']]},
+ s20270223:{'Mesures per nivells':[['20260929093732','Indicadors i mesures de ciberseguretat: MFA, xifratge, actualitzacions, formació…']],
+  'RGPD i LOPDGDD':[['20260929093831','RGPD: normativa europea d\'aplicació directa i obligatòria.'],['20260929094107','Principis rectors de la protecció de dades.']]},
+ s20270302:{'Data warehouse':[['20260928084721','Arquitectura d\'un data warehouse.']],
+  'Data lake':[['20260928084913','Un data lake rep dades de moltes fonts en brut.']],
+  'Comparativa':[['20260928085032','Data lake vs. data warehouse.']],
+  'Analitzar dades amb Python':[['20260930113538','Exemple de l\'app Streamlit de l\'ACT 2 (EcoBotiga).']]}
+};
+const FIG=(sid,title)=>{const a=(IMG[sid]||{})[title];if(!a)return '';return `<div class="fig${a.length===1?' one':''}">${a.map(([f,c])=>`<figure><div class="im"><img src="img/${f}.webp" alt="${c.replace(/"/g,'&quot;')}" loading="lazy"></div><figcaption>${c}</figcaption></figure>`).join('')}</div>`};
+
+/* ---------- render ---------- */
+const fmt=d=>{const [y,m,dd]=d.split('-');return `${dd}/${m}/${y.slice(2)}`};
+const fmtLong=d=>{const dt=new Date(d+'T12:00:00');return dt.toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const idOf=s=>'s'+s.d.replace(/-/g,'');
+const todayISO=(()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`})();
+const currentIdx=(()=>{const i=S.findIndex(s=>s.d>=todayISO);return i<0?S.length-1:i})();
+const cv=ra=>`--c:var(--${ra==='gen'?'gen':ra});--cb:var(--${ra==='gen'?'gen':ra}-bg)`;
+
+function sidebar(active){
+  const tris={1:'1r trimestre',2:'2n trimestre',3:'3r trimestre'};
+  let h=`<div class="brand"><span class="code">1665 · DAW1A · 2026–27</span><span class="name">Digitalització aplicada als sectors productius</span></div>
+  <div class="side-actions"><a class="btn primary" href="#${idOf(S[currentIdx])}">${S[currentIdx].d===todayISO?'Sessió d\'avui':'Propera sessió'}</a><a class="btn" href="#mapa">Mapa del curs</a></div>`;
+  [1,2,3].forEach(t=>{
+    h+=`<div class="tri"><h2>${tris[t]}</h2><ol>`;
+    S.forEach((s,i)=>{ if(s.tri!==t)return;
+      const cls=[s.k==='festiu'?'off':'',s.d<todayISO?'past':''].join(' ');
+      h+=`<li class="${cls}"><a href="#${idOf(s)}" style="${cv(s.ra)}" ${i===active?'aria-current="page"':''}><span class="d">${fmt(s.d).slice(0,5)}</span><span class="t">${s.t}${s.d===todayISO?'<span class="tag-today">AVUI</span>':''}</span></a></li>`;
+    });
+    h+=`</ol></div>`;
+  });
+  document.getElementById('side').innerHTML=h;
+}
+function mobilebar(active){
+  return `<div class="mobilebar"><select id="jump" aria-label="Escull una sessió">${S.map((s,i)=>`<option value="${idOf(s)}" ${i===active?'selected':''}>${fmt(s.d)} · ${s.t}</option>`).join('')}</select><a class="btn" href="#mapa">Mapa</a><a class="btn primary" href="#${idOf(S[currentIdx])}">Avui</a></div>`;
+}
+function renderSession(i){
+  const s=S[i], r=RA[s.ra];
+  let h=mobilebar(i);
+  h+=`<div style="${cv(s.ra)}">`;
+  h+=`<div class="eyebrow"><span class="chip">${r.n}${s.ra!=='gen'?' · '+r.h:''}</span><span class="chip kind">${KIND[s.k]}</span><span>${s.tri}r tri. · sessió ${s.n} · ${fmtLong(s.d)}</span>${s.d===todayISO?'<span class="tag-today">AVUI</span>':''}</div>`;
+  h+=`<h1>${s.t}</h1>`;
+  if(s.lede)h+=`<p class="lede">${s.lede}</p>`;
+  if(s.k==='festiu'){h+=`<div class="off-card">${s.t}. Feu servir els enllaços de sota per anar a la sessió següent.</div>`;}
+  if(s.ag)h+=`<div class="agenda"><h2>Pla de la sessió</h2>${UL(s.ag)}</div>`;
+  (s.sec||[]).forEach((x,j)=>{h+=`<section class="sec"><h2><span class="n">${String(j+1).padStart(2,'0')}</span>${x[0]}</h2>${x[1]}${FIG(idOf(s),x[0])}</section>`});
+  if(s.emp)h+=`<section class="empresa"><h2>A la vostra empresa</h2>${OL(s.emp)}</section>`;
+  if(s.act){const a=s.act;h+=`<section class="act" style="${cv(a.ra)}"><h2>${a.n}</h2><div class="meta">${a.dl}</div>${UL(a.req)}</section>`;}
+  if(s.quiz)h+=`<section class="quiz"><h2>Comprova-ho</h2>${s.quiz.map(q=>`<details><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')}</section>`;
+  if(s.keys)h+=`<section class="keys"><h2>Idees clau</h2>${UL(s.keys)}</section>`;
+  const p=S[i-1],n=S[i+1];
+  h+=`<nav class="pager">${p?`<a href="#${idOf(p)}"><small>← ${fmt(p.d)}</small>${p.t}</a>`:'<span></span>'}${n?`<a class="next" href="#${idOf(n)}"><small>${fmt(n.d)} →</small>${n.t}</a>`:''}</nav>`;
+  h+=`</div>`;
+  return h;
+}
+function renderMap(){
+  let h=mobilebar(-1);
+  h+=`<div class="eyebrow"><span class="chip">1665 · DAW1A</span><span>Curs 2026–2027 · classe els dimarts</span></div>
+  <h1>Mapa del curs</h1>
+  <p class="lede">Teoria de cada sessió del mòdul, ordenada per dates. Cada grup treballa sobre la seva empresa fictícia durant tot el curs.</p>
+  <div class="ramap">`;
+  ['ra1','ra2','ra3','ra4','ra5','ra6'].forEach(k=>{
+    const ss=S.filter(s=>s.ra===k&&s.k!=='festiu'); const f=ss[0], l=ss[ss.length-1];
+    h+=`<a class="racard" href="#${idOf(f)}" style="${cv(k)}"><span class="r">${RA[k].n} · ${fmt(f.d)} – ${fmt(l.d)}</span><span class="h">${RA[k].h}</span><span class="w">Pes ${RA[k].w} · ${ss.length} sessions</span></a>`;
+  });
+  h+=`</div>
+  <section class="sec"><h2>Avaluació</h2>
+  <div class="bar">${['ra1','ra2','ra3','ra4','ra5'].map(k=>`<div style="--c:var(--${k});flex:15">${RA[k].n}</div>`).join('')}<div style="--c:var(--ra6);flex:25">RA6 25%</div></div>
+  <p>RA1–5: 45% activitats, 35% prova teòrica i 20% participació al projecte final. Nota mínima per fer mitjana: 4.</p></section>
+  <section class="sec"><h2>Dates clau</h2>${T(['Data','Què passa'],[
+   ['18/10/2026','Lliurament ACT 1 RA1 (IT i OT)'],['08/11/2026','Lliurament ACT 1 RA2 (THD)'],['15/12/2026','Examen Moodle RA1–RA3'],['20/12/2026','Lliurament ACT 1 i ACT 2 RA3 (Cloud i DevOps)'],['31/01/2027','Lliurament ACT 1 RA4 (IA)'],['16/03/2027','Examen Moodle RA4–RA5'],['21/03/2027','Lliurament ACT 1 i ACT 2 RA5'],['27/04 · 04/05 · 11/05/2027','Presentacions del projecte final']])}</section>`;
+  return h;
+}
+function route(){
+  const hsh=location.hash.slice(1);
+  let html,active=-1;
+  if(hsh==='mapa'){html=renderMap();}
+  else{active=S.findIndex(s=>idOf(s)===hsh); if(active<0)active=currentIdx; html=renderSession(active);}
+  sidebar(active);
+  const v=document.getElementById('view'); v.innerHTML=html;
+  v.style.animation='none'; void v.offsetWidth; v.style.animation='';
+  const j=document.getElementById('jump'); if(j)j.addEventListener('change',e=>{location.hash=e.target.value});
+  if(hsh)window.scrollTo(0,0);
+  const cur=document.querySelector('aside [aria-current="page"]'); if(cur)cur.scrollIntoView({block:'nearest'});
+}
+window.addEventListener('hashchange',route);
+route();
+</script>
+
+</body>
+</html>
